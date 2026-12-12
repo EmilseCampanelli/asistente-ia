@@ -10,7 +10,7 @@ public interface IManejadorBotones
     Task<bool> Manejar(Negocio negocio, Contacto contacto, string botonId, CancellationToken ct);
 }
 
-/// <summary>Conversación con la IA (prompt y tools de la vertical). La implementación real llega en N-08.</summary>
+/// <summary>Conversación con la IA (prompt y tools de la vertical). Implementación: <c>Nucleo/IA/ConversadorIA</c>.</summary>
 public interface IConversadorIA
 {
     Task Responder(Negocio negocio, Contacto contacto, Mensaje mensaje, CancellationToken ct);
@@ -20,16 +20,6 @@ public interface IConversadorIA
 public interface IAlertasStaff
 {
     Task AlertarStaff(Negocio negocio, string texto, string linkPanel, CancellationToken ct);
-}
-
-/// <summary>Provisorio hasta N-08: no responde nada.</summary>
-public class ConversadorPendiente(ILogger<ConversadorPendiente> log) : IConversadorIA
-{
-    public Task Responder(Negocio negocio, Contacto contacto, Mensaje mensaje, CancellationToken ct)
-    {
-        log.LogInformation("Mensaje {MensajeId} sin conversador IA todavía (N-08)", mensaje.Id);
-        return Task.CompletedTask;
-    }
 }
 
 /// <summary>Provisorio hasta N-09: solo deja registro en el log.</summary>

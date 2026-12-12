@@ -121,7 +121,7 @@ Implementación (N-06): `Nucleo/ProcesadorMensajes.cs`. En vez de un candado, ca
 5. ¿Contacto pausado? → alerta al staff (respetando `ultima_alerta_en`). Fin.
 6. Si no → `ConversadorIA` con el prompt y las tools de la vertical.
 
-Implementación (N-07): `Nucleo/Router/RouterMensajes.cs`, scoped. Los pasos 4 a 6 usan interfaces de `Router/Colaboradores.cs`: `IManejadorBotones` (uno por vertical, se elige por `negocio.Tipo`; si ninguno reconoce el botón, el mensaje sigue el flujo normal), `IAlertasStaff` e `IConversadorIA`. Hasta N-08 y N-09 están registrados `ConversadorPendiente` y `AlertasStaffPendiente` (solo log). El router respeta `ultima_alerta_en` (una alerta cada 30 min) en el paso 5. BAJA y ALTA solo valen si el texto completo (sin espacios ni mayúsculas) es esa palabra; ALTA marca `acepta_avisos` y `acepta_avisos_en`. El link del panel sale de `Panel:Url` (por defecto `http://localhost:5173`). El staff no se crea como contacto.
+Implementación (N-07): `Nucleo/Router/RouterMensajes.cs`, scoped. Los pasos 4 a 6 usan interfaces de `Router/Colaboradores.cs`: `IManejadorBotones` (uno por vertical, se elige por `negocio.Tipo`; si ninguno reconoce el botón, el mensaje sigue el flujo normal), `IAlertasStaff` e `IConversadorIA`. Hasta N-09 está registrado `AlertasStaffPendiente` (solo log). El router respeta `ultima_alerta_en` (una alerta cada 30 min) en el paso 5. BAJA y ALTA solo valen si el texto completo (sin espacios ni mayúsculas) es esa palabra; ALTA marca `acepta_avisos` y `acepta_avisos_en`. El link del panel sale de `Panel:Url` (por defecto `http://localhost:5173`). El staff no se crea como contacto.
 
 ## IA (`Nucleo/IA`)
 
@@ -131,6 +131,8 @@ Implementación (N-07): `Nucleo/Router/RouterMensajes.cs`, scoped. Los pasos 4 a
 - **Tools:** cada vertical expone sus `AIFunction`. Tool común: `derivar_a_humano(resumen)`, que pausa al contacto 12 h y alerta al staff.
 - Como máximo 5 rondas de tools; si se pasa → derivar.
 - Registrar tokens en `uso_ia`. Reintentar una vez ante error del proveedor.
+
+Implementación (N-08): `Nucleo/IA/`. Paquetes: `Anthropic` 13.20.0 (SDK oficial, trae `AsIChatClient`) y `Microsoft.Extensions.AI` 10.5.1 (la misma versión de abstracciones que usa el SDK). `FabricaChatClient.Crear(OpcionesIA)` elige el adaptador por `IA:Proveedor` (hoy solo `anthropic`; otro proveedor = un caso más); `IA:Modelo`, `IA:ApiKey` y `IA:MaxTokensSalida` (600) también salen de la configuración. El `IChatClient` es un singleton creado de forma diferida y `ConversadorIA` lo pide recién al conversar: sin `IA:ApiKey` la app arranca y solo falla al conversar con `IAConfiguracionException` (el mensaje no lleva la clave). El bucle de tools es manual (no `FunctionInvokingChatClient`) para controlar el tope: una llamada inicial más 5 rondas de tools; si sigue pidiendo tools, o la respuesta viene vacía, se deriva. Cada vertical aporta su prompt y sus `AIFunction` con `IVerticalIA` (ninguna registrada todavía). Historial: últimos 20 mensajes de cliente, bot o persona de las últimas 24 h, incluido el actual; las imágenes se indican como texto, no se interpretan. `uso_ia` guarda una fila por cada llamada al proveedor (proveedor de la configuración, modelo de la respuesta o el configurado). Un reintento ante error del proveedor; si falla de nuevo, la excepción sube al worker (queda `error` y se reintenta al reiniciar). La derivación por tope es provisoria (pausa 12 h, alerta y aviso al cliente dentro de `ConversadorIA`); N-09 la extrae a `derivar_a_humano` común.
 
 ## WhatsApp (`Nucleo/WhatsApp/ClienteWhatsApp`)
 

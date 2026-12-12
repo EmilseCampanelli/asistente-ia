@@ -1,9 +1,12 @@
 using Asistente.Api.Datos;
 using Asistente.Api.Nucleo;
+using Asistente.Api.Nucleo.IA;
 using Asistente.Api.Nucleo.Router;
 using Asistente.Api.Nucleo.Webhook;
 using Asistente.Api.Nucleo.WhatsApp;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +17,10 @@ builder.Services.AddDbContext<AppDbContext>((sp, opciones) =>
     opciones.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("Db")));
 builder.Services.AddSingleton<ColaMensajes>();
 builder.Services.AddScoped<IRouterMensajes, RouterMensajes>();
-builder.Services.AddScoped<IConversadorIA, ConversadorPendiente>(); // N-08
+builder.Services.Configure<OpcionesIA>(builder.Configuration.GetSection(OpcionesIA.Seccion));
+// El IChatClient se crea recién al conversar: sin IA:ApiKey la app arranca y falla solo ahí, con error claro.
+builder.Services.AddSingleton<IChatClient>(sp => FabricaChatClient.Crear(sp.GetRequiredService<IOptions<OpcionesIA>>().Value));
+builder.Services.AddScoped<IConversadorIA, ConversadorIA>();
 builder.Services.AddScoped<IAlertasStaff, AlertasStaffPendiente>(); // N-09
 builder.Services.AddHostedService<ProcesadorMensajes>();
 
