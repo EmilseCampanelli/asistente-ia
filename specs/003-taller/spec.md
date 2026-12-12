@@ -1,6 +1,6 @@
 # 003 — Taller v1: service, estado del vehículo y diagnóstico inicial
 
-**Estado:** borrador para aprobar · **Depende de:** 001-nucleo · **Pantallas:** en 004-panel
+**Estado:** aprobada por Emi (2026-12-12) · **Depende de:** 001-nucleo · **Pantallas:** en 004-panel
 
 ## Por qué
 

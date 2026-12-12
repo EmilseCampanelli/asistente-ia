@@ -1,6 +1,6 @@
 # 004 — Panel web del dueño
 
-**Estado:** borrador para aprobar · **Depende de:** 001-nucleo · **Usa:** 002-padel, 003-taller
+**Estado:** aprobada por Emi (2026-12-12) · **Depende de:** 001-nucleo · **Usa:** 002-padel, 003-taller
 
 ## Por qué
 
