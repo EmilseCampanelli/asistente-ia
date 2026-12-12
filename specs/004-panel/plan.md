@@ -1,0 +1,63 @@
+# 004 — Plan técnico del panel
+
+## Frontend (`frontend/`)
+
+- **React + Vite + TypeScript**, React Router, TanStack Query (con `refetchInterval: 30_000` en las listas), Tailwind + shadcn/ui.
+- **Login:** `@supabase/supabase-js` solo para Auth. El token de la sesión va en `Authorization: Bearer` a la API. El panel nunca consulta la base directamente.
+- **Navegación (celular):** barra inferior con Inicio · Pedidos · Conversaciones · [Turnos libres | Vehículos] · Más. "Más" tiene Jugadores o Diagnósticos, Mi negocio y Salir. En pantallas grandes, la misma navegación como menú lateral.
+- El rubro del negocio (`tipo`) define qué secciones se muestran.
+- Hosting estático (Vercel, Netlify o Cloudflare Pages). Variables: `VITE_API_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+
+## Autenticación y acceso en la API
+
+- `AddAuthentication().AddJwtBearer(...)` validando el JWT de Supabase Auth con su JWKS (`Auth:SupabaseUrl`).
+- Middleware o filtro `UsuarioActual`: con el `sub` del token busca `staff.usuario_id` → obtiene `negocio_id` y `rol`. Si no existe → 403.
+- **Regla:** todo endpoint del panel filtra por el `negocio_id` del usuario actual. Nunca se toma `negocio_id` de la URL o del body. Un id de otro negocio devuelve 404.
+- Endpoints de edición del negocio: solo `rol = 'dueno'`.
+- CORS: solo `Panel:Url`.
+
+## Endpoints comunes (`Panel/`)
+
+| Método y ruta | Hace |
+|---|---|
+| `GET /api/yo` | Usuario, rol, negocio y tipo |
+| `GET /api/inicio` | Cantidades de pendientes y métricas de la semana |
+| `GET /api/negocio` · `PUT /api/negocio/info` | Ver y editar `negocios.info` (solo dueño) |
+| `GET /api/solicitudes?estado=pendiente` | Pedidos de turno |
+| `POST /api/solicitudes/{id}/confirmar` · `POST /api/solicitudes/{id}/rechazar` | Body opcional: `mensaje`. `UPDATE ... where estado = 'pendiente'`; si afecta 0 filas → 409 con quién lo resolvió |
+| `GET /api/conversaciones` | Por contacto: último mensaje, si está derivada, si está dentro de 24 h |
+| `GET /api/conversaciones/{contactoId}` | Mensajes en orden |
+| `POST /api/conversaciones/{contactoId}/responder` | Texto; 422 si está fuera de la ventana de 24 h. Se guarda con `rol = 'persona'` |
+| `POST /api/conversaciones/{contactoId}/devolver-al-asistente` | `pausado_hasta = null` |
+| `GET /api/contactos` · `POST /api/contactos/importar` | Lista e importación CSV (columnas según el rubro) |
+| `GET /api/staff` | Quiénes reciben alertas |
+
+Los endpoints propios de cada rubro están en los planes de 002 y 003.
+
+## Métricas de la semana (`GET /api/inicio`)
+
+Consultas simples sobre las tablas existentes, sin tablas nuevas:
+
+- Conversaciones atendidas por el asistente: contactos distintos con mensajes de `rol = 'bot'`.
+- Pedidos de turno: creados, confirmados, rechazados.
+- Pádel: turnos liberados ofrecidos y tomados.
+- Taller: avisos de service enviados, diagnósticos, vehículos avisados como listos.
+
+## Pantallas
+
+| Pantalla | Usa |
+|---|---|
+| Login | Supabase Auth |
+| Inicio | `/api/inicio` |
+| Pedidos | `/api/solicitudes` |
+| Conversaciones (lista y detalle) | `/api/conversaciones` |
+| Turnos libres (pádel) | `/api/padel/turnos-liberados` |
+| Jugadores (pádel) | `/api/padel/jugadores`, `/api/contactos/importar` |
+| Vehículos (taller) | `/api/taller/vehiculos` |
+| Diagnósticos (taller) | `/api/taller/diagnosticos` |
+| Mi negocio | `/api/negocio`, `/api/staff` |
+
+## Pruebas
+
+- **API:** pruebas de integración de acceso (un usuario de un negocio no puede leer ni modificar otro), confirmar/rechazar con concurrencia, responder fuera de 24 h.
+- **Panel:** pruebas de componentes en las pantallas con acciones (Vitest + Testing Library) y una revisión manual en un celular real por pantalla.

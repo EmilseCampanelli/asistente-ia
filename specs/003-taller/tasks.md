@@ -1,0 +1,26 @@
+# 003 — Tareas de taller v1
+
+Requiere 001-nucleo hasta N-11. Si pádel ya está hecho, reutilizar los pedidos de turno. Las pantallas se hacen en 004-panel.
+
+- [ ] **T-01 [Dev]** Entidades y migración de taller; datos de prueba (10 clientes, 15 vehículos con distintas fechas de service).
+  *Hecho cuando:* la migración se aplica y los datos cargan.
+- [ ] **T-02 [Pareja + Emi]** Primera versión de `docs/taller-fallas-comunes.md` con al menos 15 síntomas.
+  *Hecho cuando:* está revisado por tu pareja.
+- [ ] **T-03 [Dev]** Endpoints de vehículos y cambio de estado con aviso al cliente.
+  *Hecho cuando:* casos 3 y 4 pasan por API.
+- [ ] **T-04 [Dev]** Tool `consultar_estado_vehiculo`.
+  *Hecho cuando:* caso 5 pasa.
+- [ ] **T-05 [Dev]** Prompt de diagnóstico y tool `guardar_diagnostico`, con fotos.
+  *Hecho cuando:* casos 6 a 10 pasan y tu pareja revisó las respuestas.
+- [ ] **T-06 [Dev]** Tool `crear_solicitud_turno` del taller (o la compartida).
+  *Hecho cuando:* un diagnóstico termina en un pedido de turno que el staff ve en el panel.
+- [ ] **T-07 [Dev]** Tarea programada de recordatorios de service.
+  *Hecho cuando:* con los datos de prueba, avisa solo a los vehículos que corresponde y no repite antes de 30 días.
+- [ ] **T-08 [Dev]** Botones "Quiero turno" y "Ya lo hice".
+  *Hecho cuando:* casos 1 y 2 pasan.
+- [ ] **T-09 [Dev]** Endpoints de diagnósticos y corrección del mecánico.
+  *Hecho cuando:* se listan y se guarda una corrección.
+- [ ] **T-10 [Emi]** Enviar a aprobación `recordatorio_service` y `estado_vehiculo`.
+  *Hecho cuando:* están aprobadas.
+- [ ] **T-11 [Emi + pareja]** Piloto de una semana con un taller real usando el panel.
+  *Hecho cuando:* se usaron los tres flujos y revisamos las correcciones del mecánico.

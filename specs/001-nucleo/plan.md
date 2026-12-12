@@ -1,0 +1,143 @@
+# 001 — Plan técnico del núcleo
+
+## Proyecto
+
+`backend/src/Asistente.Api` (Minimal APIs) y `backend/tests/Asistente.Tests` (xUnit). Todo lo de este plan vive en la carpeta `Nucleo/`, salvo el `DbContext` (`Datos/`).
+
+## Modelo de datos
+
+Se implementa con entidades de EF Core y migraciones. El SQL es la referencia de qué tiene que quedar en la base.
+
+```sql
+create table negocios (
+  id uuid primary key default gen_random_uuid(),
+  nombre text not null,
+  tipo text not null check (tipo in ('padel', 'taller')),
+  wa_phone_number_id text not null unique,     -- identifica al negocio en el webhook
+  zona_horaria text not null default 'America/Argentina/Buenos_Aires',
+  info jsonb not null default '{}'::jsonb,     -- precios, horarios, dirección, preguntas frecuentes
+  config jsonb not null default '{}'::jsonb,   -- límites y opciones de la vertical
+  activo boolean not null default true,
+  creado_en timestamptz not null default now()
+);
+
+create table staff (                           -- personas del negocio
+  id uuid primary key default gen_random_uuid(),
+  negocio_id uuid not null references negocios(id) on delete cascade,
+  nombre text not null,
+  telefono text,                               -- formato wa_id: 549XXXXXXXXXX, para alertas
+  usuario_id uuid unique,                      -- id del usuario en Supabase Auth, para el panel
+  rol text not null default 'staff' check (rol in ('dueno', 'staff')),
+  recibe_alertas boolean not null default true,
+  unique (negocio_id, telefono)
+);
+
+create table contactos (
+  id uuid primary key default gen_random_uuid(),
+  negocio_id uuid not null references negocios(id) on delete cascade,
+  telefono text not null,
+  nombre text,
+  acepta_avisos boolean not null default false,
+  acepta_avisos_en timestamptz,
+  baja_en timestamptz,
+  pausado_hasta timestamptz,                   -- derivado a una persona
+  ultima_alerta_en timestamptz,                -- para no repetir alertas al staff
+  creado_en timestamptz not null default now(),
+  unique (negocio_id, telefono)
+);
+
+create table mensajes (
+  id uuid primary key default gen_random_uuid(),
+  negocio_id uuid not null references negocios(id) on delete cascade,
+  telefono text not null,
+  rol text not null check (rol in ('cliente', 'staff', 'bot', 'persona')),  -- persona = staff respondiendo desde el panel
+  wa_message_id text unique,                   -- deduplicación
+  tipo text not null,                          -- texto, imagen, boton, plantilla
+  contenido jsonb not null,
+  procesado_en timestamptz,                    -- null = falta procesar (solo entrantes)
+  error text,
+  creado_en timestamptz not null default now()
+);
+create index mensajes_conversacion on mensajes (negocio_id, telefono, creado_en desc);
+create index mensajes_pendientes on mensajes (creado_en) where procesado_en is null and rol = 'cliente';
+
+create table solicitudes (                     -- pedidos de turno (pádel y taller)
+  id uuid primary key default gen_random_uuid(),
+  numero bigint generated always as identity,
+  negocio_id uuid not null references negocios(id) on delete cascade,
+  contacto_id uuid not null references contactos(id) on delete cascade,
+  fecha date,
+  hora time,
+  detalle jsonb not null default '{}'::jsonb,
+  estado text not null default 'pendiente'
+    check (estado in ('pendiente', 'confirmada', 'rechazada', 'cancelada')),
+  respuesta_staff text,
+  resuelta_por uuid references staff(id),
+  creado_en timestamptz not null default now(),
+  resuelto_en timestamptz
+);
+
+create table uso_ia (
+  id uuid primary key default gen_random_uuid(),
+  negocio_id uuid not null references negocios(id) on delete cascade,
+  proveedor text not null,
+  modelo text not null,
+  tokens_entrada int not null,
+  tokens_salida int not null,
+  creado_en timestamptz not null default now()
+);
+```
+
+La base solo la usa la API. RLS activado en todas las tablas sin políticas, para que nadie más pueda leerla con las claves públicas de Supabase.
+
+## Webhook (`Nucleo/Webhook`)
+
+- `GET /webhooks/whatsapp`: verificación de Meta con `WhatsApp:VerifyToken`.
+- `POST /webhooks/whatsapp`:
+  1. Leer el cuerpo crudo y verificar `X-Hub-Signature-256` con `WhatsApp:AppSecret`. Si falla → 401.
+  2. Ignorar eventos de estado (entregado, leído).
+  3. Buscar el negocio por `metadata.phone_number_id`. Si no existe o está inactivo → log y 200.
+  4. Insertar en `mensajes` (`on conflict (wa_message_id) do nothing`). Si no se insertó → duplicado → 200.
+  5. Escribir el id en la cola (`Channel<Guid>`) y responder 200.
+
+## Worker (`Nucleo/ProcesadorMensajes : BackgroundService`)
+
+- Al arrancar, encola los mensajes de cliente con `procesado_en` nulo de las últimas 24 h.
+- Por cada id: cargar mensaje y negocio, pasar por el **router**, marcar `procesado_en` o guardar `error`.
+- Mensajes del mismo teléfono se procesan en orden (un candado por teléfono alcanza para la v1).
+
+## Router (`Nucleo/Router`), en este orden
+
+1. ¿El teléfono es staff? → texto fijo con el link al panel. Fin.
+2. Upsert del contacto.
+3. ¿"BAJA" o "ALTA"? → actualizar el contacto y confirmar. Sin IA.
+4. ¿Respuesta a un botón? → `IManejadorBotones` de la vertical (por ejemplo `tomar:<id>`). Sin IA.
+5. ¿Contacto pausado? → alerta al staff (respetando `ultima_alerta_en`). Fin.
+6. Si no → `ConversadorIA` con el prompt y las tools de la vertical.
+
+## IA (`Nucleo/IA`)
+
+- **`IChatClient`** (`Microsoft.Extensions.AI`), registrado según `IA:Proveedor`. En la v1, el adaptador del SDK oficial de Anthropic. Para sumar otro proveedor, se registra otro `IChatClient`; el resto del código no cambia.
+- **Prompt de sistema** = reglas base (`Nucleo/IA/PromptBase.cs`) + prompt de la vertical + `negocio.info` + fecha y hora actuales en la zona del negocio.
+- **Historial:** últimos 20 mensajes con ese teléfono en las últimas 24 h.
+- **Tools:** cada vertical expone sus `AIFunction`. Tool común: `derivar_a_humano(resumen)`, que pausa al contacto 12 h y alerta al staff.
+- Como máximo 5 rondas de tools; si se pasa → derivar.
+- Registrar tokens en `uso_ia`. Reintentar una vez ante error del proveedor.
+
+## WhatsApp (`Nucleo/WhatsApp/ClienteWhatsApp`)
+
+Métodos: `EnviarTexto`, `EnviarPlantilla`, `EnviarBotones`, `DescargarMedia`, `DentroDeVentana24h(negocio, telefono)`.
+
+- Fuera de la ventana de 24 h solo se puede `EnviarPlantilla`.
+- **`EnviarPlantilla` no envía plantillas de aviso a contactos dados de baja o sin consentimiento.** La regla vive acá, no en cada llamador. (Las alertas al staff no pasan por esta regla.)
+- `WhatsApp:Modo = simulado`: no llama a Meta; escribe el envío en el log y lo guarda en `mensajes` igual.
+
+## Alertas al staff (`Nucleo/Alertas`)
+
+`AlertarStaff(negocio, texto, linkPanel)`: a cada staff con `recibe_alertas` y teléfono. Usa texto si está dentro de la ventana de 24 h y la plantilla `alerta_staff` si no.
+
+## Pruebas
+
+- **Unitarias:** firma, router (staff, BAJA/ALTA, botones, pausa), ventana de 24 h, regla de consentimiento.
+- **Integración** (Postgres en Docker): deduplicación, reprocesamiento al arrancar, `uso_ia`.
+- **Simulación manual:** `scripts/simular-webhook.http` con pedidos iguales a los de Meta (texto, imagen, botón).

@@ -1,0 +1,105 @@
+# 003 — Plan técnico de taller v1
+
+Todo vive en `backend/src/Asistente.Api/Taller/`. Las pantallas están en 004-panel.
+
+## Configuración
+
+`negocios.info`: dirección, horario, servicios que hace el taller y los que no, marcas que atiende.
+
+`negocios.config`:
+
+```json
+{ "dias_anticipacion_service": 7, "dias_entre_recordatorios": 30, "intervalo_service_meses_default": 6 }
+```
+
+## Modelo de datos (referencia; se implementa con EF Core)
+
+```sql
+create table taller_vehiculos (
+  id uuid primary key default gen_random_uuid(),
+  negocio_id uuid not null references negocios(id) on delete cascade,
+  contacto_id uuid not null references contactos(id) on delete cascade,
+  patente text not null,                    -- en mayúsculas, sin espacios
+  marca text,
+  modelo text,
+  anio smallint,
+  km int,
+  ultimo_service date,
+  intervalo_meses smallint not null default 6,
+  ultimo_recordatorio_en timestamptz,
+  unique (negocio_id, patente)
+);
+
+create table taller_ordenes (
+  id uuid primary key default gen_random_uuid(),
+  negocio_id uuid not null references negocios(id) on delete cascade,
+  vehiculo_id uuid not null references taller_vehiculos(id) on delete cascade,
+  estado text not null default 'recibido'
+    check (estado in ('recibido', 'en_diagnostico', 'esperando_repuesto',
+                      'en_reparacion', 'listo', 'entregado')),
+  abierta boolean not null default true,
+  avisado_en timestamptz,
+  creado_en timestamptz not null default now(),
+  actualizado_en timestamptz not null default now()
+);
+create unique index una_orden_abierta on taller_ordenes (vehiculo_id) where abierta;
+
+create table taller_diagnosticos (
+  id uuid primary key default gen_random_uuid(),
+  negocio_id uuid not null references negocios(id) on delete cascade,
+  contacto_id uuid not null references contactos(id) on delete cascade,
+  vehiculo_id uuid references taller_vehiculos(id),
+  sintomas text not null,
+  causas_posibles jsonb not null,           -- máximo 3
+  urgencia text not null check (urgencia in ('alta', 'media', 'baja')),
+  resumen text not null,
+  correccion_mecanico text,                 -- se carga en el panel después de revisar
+  creado_en timestamptz not null default now()
+);
+```
+
+Los pedidos de turno usan `solicitudes` del núcleo con `detalle = {"motivo": "service" | "diagnostico", "vehiculo_id": ...}`.
+
+## Conversación con el cliente (IA)
+
+**Prompt** (`Taller/PromptTaller.cs`):
+
+- Reglas de la constitución (punto 7) como instrucciones explícitas, con la lista de síntomas de riesgo de la spec.
+- Incluye `docs/taller-fallas-comunes.md` (lo escribe y mantiene quien conoce el oficio).
+- Formato de la respuesta: causas posibles en una lista corta, urgencia en una línea, recomendación, "lo tiene que revisar un mecánico", oferta de turno.
+- Fotos: se descargan con `DescargarMedia` y se pasan a la IA como imagen.
+
+**Tools** (`Taller/ToolsTaller.cs`):
+
+| Tool | Hace |
+|---|---|
+| `consultar_estado_vehiculo()` | Órdenes abiertas de los vehículos del contacto |
+| `crear_solicitud_turno(fecha, hora?, motivo, patente?)` | Solicitud pendiente + alerta al staff |
+| `guardar_diagnostico(sintomas, causas_posibles[], urgencia, resumen, patente?)` | Valida máximo 3 causas; guarda; alerta al staff |
+| `derivar_a_humano(resumen)` | Del núcleo |
+
+## Botones (sin IA)
+
+`Taller/BotonesTaller.cs`:
+
+- `service_turno:<vehiculo_id>` → "¿Qué día te queda bien?" y sigue la IA.
+- `service_hecho:<vehiculo_id>` → `ultimo_service = hoy` y agradecimiento.
+
+## Endpoints para el panel (`Taller/EndpointsTaller.cs`)
+
+| Método y ruta | Hace |
+|---|---|
+| `GET /api/taller/vehiculos?buscar=` | Busca por patente o cliente, con la orden abierta si hay |
+| `POST /api/taller/vehiculos` | Crea vehículo (y contacto si no existe) |
+| `PUT /api/taller/vehiculos/{id}/estado` | Crea o actualiza la orden abierta y avisa al cliente con `estado_vehiculo` (salvo `entregado`, que cierra la orden) |
+| `POST /api/taller/vehiculos/{id}/service` | Registra un service (fecha y km) |
+| `GET /api/taller/diagnosticos` | Lista, más recientes primero |
+| `PUT /api/taller/diagnosticos/{id}/correccion` | Guarda lo que encontró el mecánico |
+
+## Tareas programadas
+
+`Tareas/RecordatoriosService`: una vez por día a las 10:00 de Argentina. Vehículos con `ultimo_service + intervalo_meses <= hoy + dias_anticipacion_service`, sin recordatorio en los últimos `dias_entre_recordatorios`, de contactos con avisos aceptados → plantilla `recordatorio_service` y actualizar `ultimo_recordatorio_en`. Como `ultimo_recordatorio_en` se actualiza en cada envío, correrla dos veces no duplica avisos.
+
+## Mejora continua
+
+Cada dos semanas se revisan las correcciones del mecánico y se actualiza `docs/taller-fallas-comunes.md`.

@@ -1,0 +1,112 @@
+# 002 — Plan técnico de pádel v1
+
+Todo vive en `backend/src/Asistente.Api/Padel/`. Las pantallas están en 004-panel.
+
+## Configuración del club
+
+`negocios.info` (lo usa la IA para responder; se edita desde el panel):
+
+```json
+{
+  "direccion": "Av. Siempreviva 742",
+  "horario": { "lun-vie": "08:00-24:00", "sab-dom": "09:00-23:00" },
+  "duracion_turno_min": 90,
+  "canchas": ["Cancha 1", "Cancha 2", "Cancha 3", "Cancha 4"],
+  "precios": [{ "franja": "lun-vie hasta 17", "precio": 28000 }, { "franja": "pico", "precio": 40000 }],
+  "clases": "Clases grupales martes y jueves 19 h. Consultar por particulares.",
+  "otros": "Alquiler de paletas $3.000. Vestuarios con ducha."
+}
+```
+
+`negocios.config`:
+
+```json
+{ "max_avisos_por_turno": 20, "max_avisos_por_dia_por_jugador": 1, "vence_min_antes": 60 }
+```
+
+## Modelo de datos (referencia; se implementa con EF Core)
+
+```sql
+create table padel_preferencias (
+  id uuid primary key default gen_random_uuid(),
+  contacto_id uuid not null references contactos(id) on delete cascade,
+  dia_semana smallint not null check (dia_semana between 0 and 6),   -- 0 = domingo
+  hora_desde time not null,
+  hora_hasta time not null
+);
+
+create table padel_turnos_liberados (
+  id uuid primary key default gen_random_uuid(),
+  numero bigint generated always as identity,
+  negocio_id uuid not null references negocios(id) on delete cascade,
+  cancha text not null,
+  fecha date not null,
+  hora time not null,
+  estado text not null default 'borrador'
+    check (estado in ('borrador', 'ofrecido', 'tomado', 'vencido', 'cancelado')),
+  tomado_por uuid references contactos(id),
+  creado_por uuid references staff(id),
+  vence_en timestamptz not null,
+  creado_en timestamptz not null default now()
+);
+
+create table padel_ofertas (
+  turno_liberado_id uuid not null references padel_turnos_liberados(id) on delete cascade,
+  contacto_id uuid not null references contactos(id) on delete cascade,
+  enviado_en timestamptz not null default now(),
+  primary key (turno_liberado_id, contacto_id)
+);
+```
+
+**El primero gana:** tomar un turno es un único `UPDATE` condicional (`ExecuteUpdateAsync` en EF Core):
+
+```sql
+update padel_turnos_liberados
+   set estado = 'tomado', tomado_por = @contacto
+ where id = @turno and estado = 'ofrecido' and vence_en > now()
+   and exists (select 1 from padel_ofertas where turno_liberado_id = @turno and contacto_id = @contacto);
+```
+
+Si afectó 1 fila, lo tomó; si afectó 0, no.
+
+**Candidatos para un turno liberado:** contactos del negocio con `acepta_avisos`, sin `baja_en`, con una preferencia del mismo día de la semana cuyo rango incluye la hora, y sin otra oferta ese día. Al azar, con el tope `max_avisos_por_turno`.
+
+## Conversación con el jugador (IA)
+
+**Prompt** (`Padel/PromptPadel.cs`), en resumen:
+
+- Sos el asistente del club [nombre]. Respondé solo con la información del club.
+- Para reservar, juntá día, hora y cantidad de jugadores, repetí el pedido y pedí confirmación antes de usar `crear_solicitud_turno`.
+- Nunca digas "reservado": el club lo confirma.
+- Al final de la conversación, si el jugador no acepta avisos, ofrecelos una sola vez.
+
+**Tools** (`Padel/ToolsPadel.cs`):
+
+| Tool | Hace |
+|---|---|
+| `crear_solicitud_turno(fecha, hora, jugadores, cancha?)` | Valida fecha futura y horario del club; crea la solicitud pendiente con `detalle = {jugadores, cancha}`; alerta al staff |
+| `guardar_preferencias_avisos(acepta, franjas[])` | Guarda consentimiento con fecha y reemplaza las preferencias del contacto |
+| `derivar_a_humano(resumen)` | Del núcleo |
+
+## Botón "Lo quiero" (sin IA)
+
+`Padel/BotonesPadel.cs` implementa `IManejadorBotones`. Payload `tomar:<turno_id>`:
+
+- Lo tomó → "¡Es tuyo! El club te confirma en un rato" + alerta al staff.
+- No lo tomó → "Uh, ya se ocupó" o "ya no está disponible", según el estado.
+
+## Endpoints para el panel (`Padel/EndpointsPadel.cs`)
+
+| Método y ruta | Hace |
+|---|---|
+| `GET /api/padel/turnos-liberados?desde=` | Lista con estado y quién lo tomó |
+| `POST /api/padel/turnos-liberados/candidatos` | Body: cancha, fecha, hora. Devuelve la cantidad de candidatos. **No crea nada** |
+| `POST /api/padel/turnos-liberados` | Crea el turno, pasa a `ofrecido`, crea las ofertas y envía la plantilla `turno_liberado` |
+| `POST /api/padel/turnos-liberados/{id}/cancelar` | Pasa a `cancelado` |
+| `GET /api/padel/jugadores`, `PUT /api/padel/jugadores/{id}/preferencias` | Jugadores con sus preferencias y consentimiento |
+
+Los pedidos de turno, los contactos y la importación por CSV usan los endpoints comunes de 004-panel.
+
+## Tareas programadas
+
+`Tareas/VencerTurnosLiberados`: cada 15 minutos pasa a `vencido` los turnos `ofrecido` con `vence_en` pasado.

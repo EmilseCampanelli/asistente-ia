@@ -1,0 +1,24 @@
+# 002 — Tareas de pádel v1
+
+Requiere 001-nucleo hasta N-11. Las pantallas se hacen en 004-panel.
+
+- [ ] **P-01 [Dev]** Entidades y migración de pádel; datos de prueba (club con info completa y 10 jugadores con preferencias).
+  *Hecho cuando:* la migración se aplica y los datos cargan.
+- [ ] **P-02 [Dev]** Prompt de pádel y respuesta de consultas.
+  *Hecho cuando:* casos 1 y 2 de la spec pasan en modo simulado.
+- [ ] **P-03 [Dev]** Tool `crear_solicitud_turno` con validaciones y alerta al staff.
+  *Hecho cuando:* casos 3, 4 y 5 pasan.
+- [ ] **P-04 [Dev]** Tool `guardar_preferencias_avisos` y oferta de avisos al final de la conversación (P4).
+  *Hecho cuando:* un jugador acepta, queda con consentimiento y preferencias, y no se le vuelve a ofrecer.
+- [ ] **P-05 [Dev]** Cálculo de candidatos y endpoints de turnos liberados (candidatos, crear y avisar, cancelar).
+  *Hecho cuando:* casos 6 y 7 pasan por API; se respetan los topes por turno y por día.
+- [ ] **P-06 [Dev]** `UPDATE` condicional para tomar el turno y botón "Lo quiero".
+  *Hecho cuando:* prueba de integración con 10 intentos en paralelo deja un solo ganador (caso 8).
+- [ ] **P-07 [Dev]** Tarea programada de vencimiento.
+  *Hecho cuando:* caso 9 pasa.
+- [ ] **P-08 [Dev]** Endpoints de jugadores y preferencias.
+  *Hecho cuando:* se listan y editan desde la API.
+- [ ] **P-09 [Emi]** Enviar a aprobación de Meta `turno_liberado`, `solicitud_actualizada` y `alerta_staff`.
+  *Hecho cuando:* están aprobadas.
+- [ ] **P-10 [Emi + pareja]** Cargar el club piloto real y probar una semana con el staff usando el panel.
+  *Hecho cuando:* el club usó los tres flujos (consulta, pedido, turno liberado) y anotamos qué mejorar.
