@@ -121,6 +121,11 @@ Implementado en `Taller/Vehiculos.cs` y `Taller/EndpointsTaller.cs` (usuario de 
 - `POST .../service` recibe `{ fecha?, km? }` (por defecto hoy, hora de Argentina; el km solo cambia si se manda).
 - La importación de vehículos por CSV (spec 004 A7) no está en este plan; se resuelve con A-10.
 
+Diagnósticos (T-09, `Taller/Diagnosticos.cs`, mismo 403 y 404 entre negocios):
+
+- `GET /api/taller/diagnosticos`: hasta 100 del negocio, más recientes primero. Cada fila trae `id`, `sintomas`, `causasPosibles` (lista), `urgencia`, `resumen`, `correccionMecanico`, `creadoEn`, `cliente` (`id`, `nombre`, `telefono`) y `vehiculo` (`id`, `patente`, `marca`, `modelo`, o `null`). No ordena por urgencia: el panel destaca las `alta` (A8).
+- `PUT /api/taller/diagnosticos/{id}/correccion` recibe `{ "correccion": "..." }` (obligatoria, sin espacios de más, hasta 2000 caracteres; si no, 400). UPDATE condicional por id y negocio sobre `correccion_mecanico` (404 si no es del negocio); reemplaza la anterior. No toca lo que guardó la IA. No hay columna de fecha ni autor de la corrección (no se agregó migración). El log no incluye el texto.
+
 ## Tareas programadas
 
 `Tareas/RecordatoriosService`: una vez por día a las 10:00 de Argentina. Vehículos con `ultimo_service + intervalo_meses <= hoy + dias_anticipacion_service`, sin recordatorio en los últimos `dias_entre_recordatorios`, de contactos con avisos aceptados → plantilla `recordatorio_service` y actualizar `ultimo_recordatorio_en`. Como `ultimo_recordatorio_en` se actualiza en cada envío, correrla dos veces no duplica avisos.

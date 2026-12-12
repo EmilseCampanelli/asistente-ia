@@ -25,8 +25,9 @@ Requiere 001-nucleo hasta N-11. Si pádel ya está hecho, reutilizar los pedidos
 - [x] **T-08 [Dev]** Botones "Quiero turno" y "Ya lo hice".
   *Hecho cuando:* casos 1 y 2 pasan.
   *Nota:* probado en `TallerBotonesTests` (8 pruebas): "Quiero turno" pregunta el día y, con la IA doble, termina en un pedido pendiente del vehículo; "Ya lo hice" deja `ultimo_service` en hoy; el vehículo de otro cliente o inexistente no se toca; la plantilla sale con un payload por botón y el envío de un solo botón (pádel) no cambió. Pendientes: (1) con el modelo real, revisar que tras el botón la IA use la patente y pida hora y motivo sin inventar; (2) la plantilla `recordatorio_service` debe cargarse con dos botones de respuesta rápida en orden "Quiero turno", "Ya lo hice" (T-10).
-- [ ] **T-09 [Dev]** Endpoints de diagnósticos y corrección del mecánico.
+- [x] **T-09 [Dev]** Endpoints de diagnósticos y corrección del mecánico.
   *Hecho cuando:* se listan y se guarda una corrección.
+  *Nota:* probado en `TallerDiagnosticosPanelTests` (5 pruebas): 401/403, listado ordenado y sin datos de otro negocio, corrección guardada y reemplazable, validaciones 400 y 404 entre negocios. Pendientes: (1) sin fecha ni autor de la corrección (haría falta una columna; decidirlo en T-11 si se quiere comparar IA vs mecánico); (2) la pantalla es A-10 de 004.
 - [ ] **T-10 [Emi]** Enviar a aprobación `recordatorio_service` y `estado_vehiculo`.
   *Hecho cuando:* están aprobadas.
 - [ ] **T-11 [Emi + pareja]** Piloto de una semana con un taller real usando el panel.

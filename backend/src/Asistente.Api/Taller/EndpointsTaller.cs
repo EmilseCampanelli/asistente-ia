@@ -20,6 +20,13 @@ public static class EndpointsTaller
             ConUsuarioTaller(http, u => v.CambiarEstado(u, id, cuerpo, ct)));
         grupo.MapPost("/{id:guid}/service", (HttpContext http, Vehiculos v, Guid id, RegistrarService? cuerpo, CancellationToken ct) =>
             ConUsuarioTaller(http, u => v.RegistrarService(u, id, cuerpo, ct)));
+
+        var diagnosticos = app.MapGroup("/api/taller/diagnosticos");
+
+        diagnosticos.MapGet("", (HttpContext http, Diagnosticos d, CancellationToken ct) =>
+            ConUsuarioTaller(http, u => d.Listar(u, ct)));
+        diagnosticos.MapPut("/{id:guid}/correccion", (HttpContext http, Diagnosticos d, Guid id, GuardarCorreccion? cuerpo, CancellationToken ct) =>
+            ConUsuarioTaller(http, u => d.GuardarCorreccion(u, id, cuerpo, ct)));
     }
 
     private static Task<IResult> ConUsuarioTaller(HttpContext http, Func<UsuarioActual, Task<IResult>> accion)

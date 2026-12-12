@@ -41,6 +41,7 @@ builder.Services.AddScoped<Asistente.Api.Panel.Inicio>();
 builder.Services.AddScoped<Asistente.Api.Panel.MiNegocio>();
 builder.Services.AddScoped<Asistente.Api.Panel.ContactosPanel>();
 builder.Services.AddScoped<Asistente.Api.Taller.Vehiculos>();
+builder.Services.AddScoped<Asistente.Api.Taller.Diagnosticos>();
 // CORS: solo el origen del panel.
 var origenPanel = (builder.Configuration["Panel:Url"] ?? "http://localhost:5173").TrimEnd('/');
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origenPanel).AllowAnyHeader().AllowAnyMethod()));
