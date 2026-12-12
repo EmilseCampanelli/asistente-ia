@@ -23,7 +23,7 @@ Marcá `[x]` al terminar. Una tarea por commit. Responsable entre corchetes.
   *Hecho cuando:* los criterios de N3 pasan.
 - [x] **N-10 [Dev]** Envíos con ventana de 24 h y regla de consentimiento dentro de `EnviarPlantilla`.
   *Hecho cuando:* prueba que confirma que a un contacto dado de baja no se le envía una plantilla de aviso.
-- [ ] **N-11 [Dev]** `scripts/simular-webhook.http` con texto, imagen y botón.
+- [x] **N-11 [Dev]** `scripts/simular-webhook.http` con texto, imagen y botón.
   *Hecho cuando:* se puede tener una conversación completa en modo simulado.
 - [ ] **N-12 [Dev]** Dockerfile y despliegue de la API (Railway, Render o Fly.io).
   *Hecho cuando:* `/salud` responde en la URL pública.
