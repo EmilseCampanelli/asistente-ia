@@ -20,8 +20,9 @@ Requiere 001-nucleo hasta N-11. Las pantallas se hacen en 004-panel.
 - [x] **P-06 [Dev]** `UPDATE` condicional para tomar el turno y botón "Lo quiero".
   *Hecho cuando:* prueba de integración con 10 intentos en paralelo deja un solo ganador (caso 8).
   *Nota:* probado con Postgres real y 10 conexiones simultáneas, repetido en 5 rondas (`PadelBotonesTests`); incluye el caso 9 a nivel de botón (vencido por `vence_en`). **Pendiente (004-panel):** el link de la alerta apunta a `<Panel:Url>/turnos-liberados`; ajustar si la pantalla usa otra ruta. **Pendiente (P-07):** la tarea de vencimiento solo cambia el estado a `vencido`; el botón ya rechaza por `vence_en` sin esperarla.
-- [ ] **P-07 [Dev]** Tarea programada de vencimiento.
+- [x] **P-07 [Dev]** Tarea programada de vencimiento.
   *Hecho cuando:* caso 9 pasa.
+  *Nota:* probado con reloj fijo y Postgres real (`PadelVencimientoTests`): vence solo `ofrecido` con `vence_en` pasado, es idempotente y el servicio arranca y se detiene rápido. Sin pendientes.
 - [ ] **P-08 [Dev]** Endpoints de jugadores y preferencias.
   *Hecho cuando:* se listan y editan desde la API.
 - [ ] **P-09 [Emi]** Enviar a aprobación de Meta `turno_liberado`, `solicitud_actualizada` y `alerta_staff`.

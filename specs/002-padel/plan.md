@@ -128,3 +128,5 @@ Los pedidos de turno, los contactos y la importación por CSV usan los endpoints
 ## Tareas programadas
 
 `Tareas/VencerTurnosLiberados`: cada 15 minutos pasa a `vencido` los turnos `ofrecido` con `vence_en` pasado.
+
+**Implementación (P-07):** `Tareas/VencerTurnosLiberados` es un `BackgroundService` con `PeriodicTimer` (del framework, usa el `TimeProvider`). Corre al arrancar y cada 15 minutos; un error se loguea (solo el tipo) y se reintenta en el ciclo siguiente. Hace un `UPDATE` condicional (`estado = 'ofrecido' and vence_en <= ahora`) sobre todos los negocios, así que no pisa un turno tomado o cancelado y es idempotente. El botón ya rechaza por `vence_en` sin esperar a esta tarea.

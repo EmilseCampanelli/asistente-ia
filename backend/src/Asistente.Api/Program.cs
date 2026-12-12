@@ -31,6 +31,7 @@ builder.Services.AddScoped<IManejadorBotones, Asistente.Api.Padel.BotonesPadel>(
 builder.Services.AddScoped<Asistente.Api.Panel.INegocioActual, Asistente.Api.Panel.SinAutenticacion>();
 builder.Services.AddScoped<DerivadorAHumano>();
 builder.Services.AddHostedService<ProcesadorMensajes>();
+builder.Services.AddHostedService<Asistente.Api.Tareas.VencerTurnosLiberados>();
 
 builder.Services.Configure<OpcionesWhatsApp>(builder.Configuration.GetSection(OpcionesWhatsApp.Seccion));
 builder.Services.AddSingleton(TimeProvider.System);
