@@ -55,6 +55,7 @@ public class AlertasTests(PostgresFixture postgres)
         var contacto = new Contacto { NegocioId = e.Club.Id, Telefono = TelefonoNuevo(), CreadoEn = DateTime.UtcNow };
         e.Db.Contactos.Add(contacto);
         await e.Db.SaveChangesAsync();
+        await ClienteEscribio(e, contacto.Telefono, DateTime.UtcNow.AddMinutes(-5)); // abre la ventana de 24 h
         return contacto;
     }
 
@@ -168,13 +169,20 @@ public class AlertasTests(PostgresFixture postgres)
         await e.Derivador.Derivar(e.Club, contacto, "resumen", CancellationToken.None);
         var antes = (await Enviados(staff.Telefono!)).Count; // la alerta de la derivación
 
+        async Task Procesar(Mensaje m)
+        {
+            e.Db.Mensajes.Add(m);
+            await e.Db.SaveChangesAsync();
+            await e.Router.Procesar(m, e.Club, null!, CancellationToken.None);
+        }
+
         Mensaje Nuevo() => new()
         {
             Id = Guid.NewGuid(), NegocioId = e.Club.Id, Telefono = contacto.Telefono, Rol = "cliente",
             WaMessageId = $"wamid.{Guid.NewGuid():N}", Tipo = "texto", Contenido = "{\"texto\":\"¿hay novedades?\"}", CreadoEn = DateTime.UtcNow
         };
-        await e.Router.Procesar(Nuevo(), e.Club, null!, CancellationToken.None);
-        await e.Router.Procesar(Nuevo(), e.Club, null!, CancellationToken.None);
+        await Procesar(Nuevo());
+        await Procesar(Nuevo());
 
         Assert.Equal(0, e.Ia.Llamadas);
         Assert.Equal(antes, (await Enviados(staff.Telefono!)).Count);
@@ -183,7 +191,7 @@ public class AlertasTests(PostgresFixture postgres)
         var guardado = await e.Db.Contactos.SingleAsync(c => c.Id == contacto.Id);
         guardado.UltimaAlertaEn = DateTime.UtcNow.AddMinutes(-31);
         await e.Db.SaveChangesAsync();
-        await e.Router.Procesar(Nuevo(), e.Club, null!, CancellationToken.None);
+        await Procesar(Nuevo());
 
         Assert.Equal(antes + 1, (await Enviados(staff.Telefono!)).Count);
         Assert.Equal(0, e.Ia.Llamadas);

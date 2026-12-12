@@ -75,6 +75,8 @@ public class ClienteWhatsAppSimuladoTests(PostgresFixture pg)
         await using var db = pg.CrearContexto();
         var negocio = await db.Negocios.SingleAsync(n => n.Id == AppDbContext.ClubId);
         var telefono = "549110000" + Random.Shared.Next(1000, 9999);
+        db.Mensajes.Add(new Api.Nucleo.Mensaje { NegocioId = negocio.Id, Telefono = telefono, Rol = "cliente", Tipo = "texto", WaMessageId = "t." + Guid.NewGuid(), CreadoEn = DateTime.UtcNow });
+        await db.SaveChangesAsync();
 
         var id = await Crear(db).EnviarTexto(negocio, telefono, "Hola, prueba");
 
@@ -104,7 +106,90 @@ public class ClienteWhatsAppSimuladoTests(PostgresFixture pg)
         Assert.False(await cliente.DentroDeVentana24h(negocio, "5491100009999"));
     }
 
-    private class FallaSiSeUsa : HttpMessageHandler
+    private static string TelefonoNuevo() => "54911" + Random.Shared.NextInt64(10000000, 99999999);
+
+    private static async Task<string> AgregarContacto(AppDbContext db, bool aceptaAvisos, DateTime? bajaEn)
+    {
+        var telefono = TelefonoNuevo();
+        db.Contactos.Add(new Api.Nucleo.Contacto
+        {
+            NegocioId = AppDbContext.ClubId, Telefono = telefono, AceptaAvisos = aceptaAvisos, BajaEn = bajaEn, CreadoEn = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+        return telefono;
+    }
+
+    // N4: a un contacto dado de baja nunca se le envía una plantilla de aviso
+    [Fact]
+    public async Task EnviarPlantilla_no_envia_a_un_contacto_dado_de_baja()
+    {
+        await using var db = pg.CrearContexto();
+        var negocio = await db.Negocios.SingleAsync(n => n.Id == AppDbContext.ClubId);
+        var telefono = await AgregarContacto(db, aceptaAvisos: false, bajaEn: DateTime.UtcNow.AddDays(-1));
+
+        var id = await Crear(db).EnviarPlantilla(negocio, telefono, "aviso_prueba", ["x"]);
+
+        Assert.Null(id);
+        Assert.False(await db.Mensajes.AnyAsync(m => m.Telefono == telefono));
+    }
+
+    [Fact]
+    public async Task EnviarPlantilla_no_envia_si_el_contacto_no_acepto_avisos_ni_si_no_existe()
+    {
+        await using var db = pg.CrearContexto();
+        var negocio = await db.Negocios.SingleAsync(n => n.Id == AppDbContext.ClubId);
+        var sinConsentimiento = await AgregarContacto(db, aceptaAvisos: false, bajaEn: null);
+        var desconocido = TelefonoNuevo();
+        var cliente = Crear(db);
+
+        Assert.Null(await cliente.EnviarPlantilla(negocio, sinConsentimiento, "aviso_prueba"));
+        Assert.Null(await cliente.EnviarPlantilla(negocio, desconocido, "aviso_prueba"));
+        Assert.False(await db.Mensajes.AnyAsync(m => m.Telefono == sinConsentimiento || m.Telefono == desconocido));
+    }
+
+    [Fact]
+    public async Task EnviarPlantilla_envia_a_un_contacto_que_acepto_avisos_aunque_este_fuera_de_la_ventana()
+    {
+        await using var db = pg.CrearContexto();
+        var negocio = await db.Negocios.SingleAsync(n => n.Id == AppDbContext.ClubId);
+        var telefono = await AgregarContacto(db, aceptaAvisos: true, bajaEn: null);
+
+        var id = await Crear(db).EnviarPlantilla(negocio, telefono, "aviso_prueba", ["x"]);
+
+        Assert.NotNull(id);
+        Assert.Equal("plantilla", (await db.Mensajes.SingleAsync(m => m.WaMessageId == id)).Tipo);
+    }
+
+    [Fact]
+    public async Task EnviarPlantilla_a_un_telefono_del_staff_no_pasa_por_la_regla_de_consentimiento()
+    {
+        await using var db = pg.CrearContexto();
+        var negocio = await db.Negocios.SingleAsync(n => n.Id == AppDbContext.ClubId);
+        var telefono = TelefonoNuevo();
+        var staff = new Api.Nucleo.Staff { NegocioId = negocio.Id, Nombre = "Staff de prueba", Telefono = telefono };
+        db.Staff.Add(staff);
+        await db.SaveChangesAsync();
+
+        try { Assert.NotNull(await Crear(db).EnviarPlantilla(negocio, telefono, "alerta_staff", ["a", "b"])); }
+        finally { db.Staff.Remove(staff); await db.SaveChangesAsync(); }  // otras pruebas esperan un solo staff
+    }
+
+    [Fact]
+    public async Task Texto_y_botones_fuera_de_la_ventana_de_24h_se_rechazan()
+    {
+        await using var db = pg.CrearContexto();
+        var negocio = await db.Negocios.SingleAsync(n => n.Id == AppDbContext.ClubId);
+        var telefono = await AgregarContacto(db, aceptaAvisos: true, bajaEn: null);
+        db.Mensajes.Add(new Api.Nucleo.Mensaje { NegocioId = negocio.Id, Telefono = telefono, Rol = "cliente", Tipo = "texto", WaMessageId = "t." + Guid.NewGuid(), CreadoEn = DateTime.UtcNow.AddHours(-30) });
+        await db.SaveChangesAsync();
+        var cliente = Crear(db);
+
+        await Assert.ThrowsAsync<VentanaCerradaException>(() => cliente.EnviarTexto(negocio, telefono, "hola"));
+        await Assert.ThrowsAsync<VentanaCerradaException>(() => cliente.EnviarBotones(negocio, telefono, "hola", [new BotonRespuesta("a", "A")]));
+        Assert.False(await db.Mensajes.AnyAsync(m => m.Telefono == telefono && m.Rol == "bot"));
+    }
+
+    private class FallaSiSeUsa: HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
             throw new InvalidOperationException("El modo simulado no debe llamar a Meta.");

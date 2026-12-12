@@ -19,13 +19,16 @@ public class OpcionesWhatsApp
     public bool EsSimulado => !string.Equals(Modo, "real", StringComparison.OrdinalIgnoreCase);
 }
 
+/// <summary>Se intentó mandar texto libre o botones fuera de la ventana de 24 h; solo se puede una plantilla.</summary>
+public class VentanaCerradaException() : InvalidOperationException("Fuera de la ventana de 24 h solo se puede enviar una plantilla.");
+
 public record BotonRespuesta(string Id, string Titulo);
 public record MediaDescargada(byte[] Contenido, string TipoMime);
 
 /// <summary>
 /// Envía y recibe por WhatsApp Cloud API. En modo simulado no llama a Meta: escribe el envío
 /// en el log (sin el contenido) y lo guarda en <c>mensajes</c> igual.
-/// Las reglas de ventana de 24 h y consentimiento se agregan en N-10.
+/// Reglas (N-10): texto y botones solo dentro de la ventana de 24 h; plantillas solo a quien aceptó avisos.
 /// </summary>
 public class ClienteWhatsApp(
     AppDbContext db,
@@ -36,18 +39,33 @@ public class ClienteWhatsApp(
 {
     private readonly OpcionesWhatsApp _opc = opciones.Value;
 
-    public Task<string> EnviarTexto(Negocio negocio, string telefono, string texto, string rol = "bot", CancellationToken ct = default) =>
-        Enviar(negocio, telefono, rol, "texto",
+    /// <summary>Texto libre. Solo dentro de la ventana de 24 h; si no, lanza <see cref="VentanaCerradaException"/>.</summary>
+    public async Task<string> EnviarTexto(Negocio negocio, string telefono, string texto, string rol = "bot", CancellationToken ct = default)
+    {
+        await ExigirVentana(negocio, telefono, ct);
+        return await Enviar(negocio, telefono, rol, "texto",
             new { messaging_product = "whatsapp", to = telefono, type = "text", text = new { body = texto } },
             new { texto }, ct);
+    }
 
-    public Task<string> EnviarPlantilla(Negocio negocio, string telefono, string plantilla, IReadOnlyList<string>? parametros = null,
+    /// <summary>
+    /// Plantilla. Es el único envío permitido fuera de la ventana de 24 h. A un contacto dado de baja o que no aceptó
+    /// avisos no se le envía: devuelve <c>null</c> y no guarda nada. La regla no se aplica a teléfonos del staff
+    /// (alertas internas). Devuelve el id del mensaje, o <c>null</c> si no se envió.
+    /// </summary>
+    public async Task<string?> EnviarPlantilla(Negocio negocio, string telefono, string plantilla, IReadOnlyList<string>? parametros = null,
         string idioma = "es_AR", CancellationToken ct = default)
     {
+        if (!await PuedeRecibirPlantilla(negocio, telefono, ct))
+        {
+            log.LogInformation("Plantilla no enviada por falta de consentimiento: negocio {NegocioId}", negocio.Id);
+            return null;
+        }
+
         var componentes = parametros is { Count: > 0 }
             ? new object[] { new { type = "body", parameters = parametros.Select(p => new { type = "text", text = p }).ToArray() } }
             : [];
-        return Enviar(negocio, telefono, "bot", "plantilla",
+        return await Enviar(negocio, telefono, "bot", "plantilla",
             new
             {
                 messaging_product = "whatsapp", to = telefono, type = "template",
@@ -56,9 +74,12 @@ public class ClienteWhatsApp(
             new { plantilla, parametros = parametros ?? [] }, ct);
     }
 
-    public Task<string> EnviarBotones(Negocio negocio, string telefono, string texto, IReadOnlyList<BotonRespuesta> botones,
-        CancellationToken ct = default) =>
-        Enviar(negocio, telefono, "bot", "texto",
+    /// <summary>Mensaje con botones. Solo dentro de la ventana de 24 h; si no, lanza <see cref="VentanaCerradaException"/>.</summary>
+    public async Task<string> EnviarBotones(Negocio negocio, string telefono, string texto, IReadOnlyList<BotonRespuesta> botones,
+        CancellationToken ct = default)
+    {
+        await ExigirVentana(negocio, telefono, ct);
+        return await Enviar(negocio, telefono, "bot", "texto",
             new
             {
                 messaging_product = "whatsapp", to = telefono, type = "interactive",
@@ -70,6 +91,21 @@ public class ClienteWhatsApp(
                 }
             },
             new { texto, botones }, ct);
+    }
+
+    private async Task ExigirVentana(Negocio negocio, string telefono, CancellationToken ct)
+    {
+        if (!await DentroDeVentana24h(negocio, telefono, ct))
+            throw new VentanaCerradaException();
+    }
+
+    private async Task<bool> PuedeRecibirPlantilla(Negocio negocio, string telefono, CancellationToken ct)
+    {
+        if (await db.Staff.AnyAsync(s => s.NegocioId == negocio.Id && s.Telefono == telefono, ct))
+            return true;
+        return await db.Contactos.AnyAsync(
+            c => c.NegocioId == negocio.Id && c.Telefono == telefono && c.AceptaAvisos && c.BajaEn == null, ct);
+    }
 
     public async Task<MediaDescargada> DescargarMedia(string mediaId, CancellationToken ct = default)
     {

@@ -62,7 +62,13 @@ public class RouterMensajesTests(PostgresFixture postgres)
 
     private static Mensaje Texto(string telefono, string texto) => Entrante(telefono, "texto", $"{{\"texto\":\"{texto}\"}}");
 
-    private static Task Procesar(Entorno e, Mensaje m) => e.Router.Procesar(m, e.Club, null!, CancellationToken.None);
+    // Como el webhook: el mensaje entrante se guarda antes de procesarlo (abre la ventana de 24 h).
+    private static async Task Procesar(Entorno e, Mensaje m)
+    {
+        e.Db.Mensajes.Add(m);
+        await e.Db.SaveChangesAsync();
+        await e.Router.Procesar(m, e.Club, null!, CancellationToken.None);
+    }
 
     private async Task<List<Mensaje>> Enviados(string telefono)
     {

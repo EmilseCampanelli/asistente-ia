@@ -21,7 +21,7 @@ Marcá `[x]` al terminar. Una tarea por commit. Responsable entre corchetes.
   *Nota:* probada con un doble de `IChatClient`. Pendiente: probar N1 contra el modelo real cuando esté cargada `IA__ApiKey`.
 - [x] **N-09 [Dev]** `derivar_a_humano` y `AlertarStaff`, con pausa de 12 h y límite de alertas.
   *Hecho cuando:* los criterios de N3 pasan.
-- [ ] **N-10 [Dev]** Envíos con ventana de 24 h y regla de consentimiento dentro de `EnviarPlantilla`.
+- [x] **N-10 [Dev]** Envíos con ventana de 24 h y regla de consentimiento dentro de `EnviarPlantilla`.
   *Hecho cuando:* prueba que confirma que a un contacto dado de baja no se le envía una plantilla de aviso.
 - [ ] **N-11 [Dev]** `scripts/simular-webhook.http` con texto, imagen y botón.
   *Hecho cuando:* se puede tener una conversación completa en modo simulado.
