@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Asistente.Api.Nucleo;
+using Asistente.Api.Padel;
 using Microsoft.EntityFrameworkCore;
 
 namespace Asistente.Api.Datos;
@@ -12,6 +13,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> opciones) : DbContext(o
     public DbSet<Mensaje> Mensajes => Set<Mensaje>();
     public DbSet<Solicitud> Solicitudes => Set<Solicitud>();
     public DbSet<UsoIa> UsoIa => Set<UsoIa>();
+    public DbSet<Preferencia> Preferencias => Set<Preferencia>();
+    public DbSet<TurnoLiberado> TurnosLiberados => Set<TurnoLiberado>();
+    public DbSet<Oferta> Ofertas => Set<Oferta>();
 
     // Datos de prueba (inventados): un club y un taller con un staff cada uno.
     public static readonly Guid ClubId = Guid.Parse("11111111-1111-1111-1111-111111111111");
@@ -33,7 +37,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> opciones) : DbContext(o
             e.HasIndex(x => x.WaPhoneNumberId).IsUnique();
 
             e.HasData(
-                new Negocio { Id = ClubId, Nombre = "Club de Prueba", Tipo = "padel", WaPhoneNumberId = "100000000000001", CreadoEn = FechaSemilla },
+                new Negocio { Id = ClubId, Nombre = "Club de Prueba", Tipo = "padel", WaPhoneNumberId = "100000000000001", Info = DatosPruebaPadel.InfoClub, Config = DatosPruebaPadel.ConfigClub, CreadoEn = FechaSemilla },
                 new Negocio { Id = TallerId, Nombre = "Taller de Prueba", Tipo = "taller", WaPhoneNumberId = "100000000000002", CreadoEn = FechaSemilla });
         });
 
@@ -62,6 +66,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> opciones) : DbContext(o
             e.Property(x => x.CreadoEn).HasDefaultValueSql("now()");
             e.HasIndex(x => new { x.NegocioId, x.Telefono }).IsUnique();
             e.HasOne(x => x.Negocio).WithMany().HasForeignKey(x => x.NegocioId).OnDelete(DeleteBehavior.Cascade);
+
+            // 10 jugadores de prueba del club (inventados), todos con consentimiento.
+            e.HasData(DatosPruebaPadel.Jugadores().Select(j => new Contacto
+            {
+                Id = j.Id, NegocioId = ClubId, Telefono = j.Telefono, Nombre = j.Nombre,
+                AceptaAvisos = true, AceptaAvisosEn = DatosPruebaPadel.FechaConsentimiento, CreadoEn = FechaSemilla
+            }));
         });
 
         mb.Entity<Mensaje>(e =>
@@ -100,6 +111,46 @@ public class AppDbContext(DbContextOptions<AppDbContext> opciones) : DbContext(o
             e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
             e.Property(x => x.CreadoEn).HasDefaultValueSql("now()");
             e.HasOne(x => x.Negocio).WithMany().HasForeignKey(x => x.NegocioId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<Preferencia>(e =>
+        {
+            e.ToTable("padel_preferencias", t => t.HasCheckConstraint("ck_padel_preferencias_dia", "dia_semana between 0 and 6"));
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.HasIndex(x => x.ContactoId);
+            e.HasOne(x => x.Contacto).WithMany().HasForeignKey(x => x.ContactoId).OnDelete(DeleteBehavior.Cascade);
+
+            e.HasData(DatosPruebaPadel.Franjas.Select((f, i) => new Preferencia
+            {
+                Id = Guid.Parse($"11111111-1111-1111-cccc-{i + 1:D12}"), ContactoId = DatosPruebaPadel.IdJugador(f.Jugador),
+                DiaSemana = f.Dia, HoraDesde = TimeOnly.Parse(f.Desde), HoraHasta = TimeOnly.Parse(f.Hasta)
+            }));
+        });
+
+        mb.Entity<TurnoLiberado>(e =>
+        {
+            e.ToTable("padel_turnos_liberados", t => t.HasCheckConstraint("ck_padel_turnos_liberados_estado",
+                "estado in ('borrador', 'ofrecido', 'tomado', 'vencido', 'cancelado')"));
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(x => x.Numero).UseIdentityAlwaysColumn();
+            e.Property(x => x.Estado).HasDefaultValue("borrador");
+            e.Property(x => x.CreadoEn).HasDefaultValueSql("now()");
+            e.HasIndex(x => new { x.NegocioId, x.Estado });
+            e.HasOne(x => x.Negocio).WithMany().HasForeignKey(x => x.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Tomador).WithMany().HasForeignKey(x => x.TomadoPor);
+            e.HasOne<Staff>().WithMany().HasForeignKey(x => x.CreadoPor);
+        });
+
+        mb.Entity<Oferta>(e =>
+        {
+            e.ToTable("padel_ofertas");
+            e.HasKey(x => new { x.TurnoLiberadoId, x.ContactoId });
+            e.Property(x => x.EnviadoEn).HasDefaultValueSql("now()");
+            e.HasIndex(x => x.ContactoId);
+            e.HasOne(x => x.TurnoLiberado).WithMany().HasForeignKey(x => x.TurnoLiberadoId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Contacto).WithMany().HasForeignKey(x => x.ContactoId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // Columnas en snake_case, como en el SQL del plan (WaPhoneNumberId -> wa_phone_number_id).

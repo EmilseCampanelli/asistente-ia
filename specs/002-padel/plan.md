@@ -58,6 +58,8 @@ create table padel_ofertas (
 );
 ```
 
+**Implementación (P-01):** entidades en `Padel/EntidadesPadel.cs` y migración `Padel`. Las tres tablas tienen RLS activado sin políticas, como las del núcleo. Los datos de prueba (info y config del "Club de Prueba", 10 jugadores con consentimiento y sus preferencias) viajan como `HasData` desde `Padel/DatosPruebaPadel.cs`.
+
 **El primero gana:** tomar un turno es un único `UPDATE` condicional (`ExecuteUpdateAsync` en EF Core):
 
 ```sql

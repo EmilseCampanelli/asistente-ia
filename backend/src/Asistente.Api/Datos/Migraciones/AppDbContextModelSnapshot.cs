@@ -17,7 +17,7 @@ namespace Asistente.Api.Datos.Migraciones
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.16")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -77,6 +77,108 @@ namespace Asistente.Api.Datos.Migraciones
                         .IsUnique();
 
                     b.ToTable("contactos", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-bbbb-000000000001"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Nombre = "Jugador Uno",
+                            Telefono = "5491100010001"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-bbbb-000000000002"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Nombre = "Jugador Dos",
+                            Telefono = "5491100010002"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-bbbb-000000000003"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Nombre = "Jugador Tres",
+                            Telefono = "5491100010003"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-bbbb-000000000004"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Nombre = "Jugador Cuatro",
+                            Telefono = "5491100010004"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-bbbb-000000000005"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Nombre = "Jugador Cinco",
+                            Telefono = "5491100010005"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-bbbb-000000000006"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Nombre = "Jugador Seis",
+                            Telefono = "5491100010006"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-bbbb-000000000007"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Nombre = "Jugador Siete",
+                            Telefono = "5491100010007"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-bbbb-000000000008"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Nombre = "Jugador Ocho",
+                            Telefono = "5491100010008"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-bbbb-000000000009"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Nombre = "Jugador Nueve",
+                            Telefono = "5491100010009"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-bbbb-000000000010"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Nombre = "Jugador Diez",
+                            Telefono = "5491100010010"
+                        });
                 });
 
             modelBuilder.Entity("Asistente.Api.Nucleo.Mensaje", b =>
@@ -217,9 +319,9 @@ namespace Asistente.Api.Datos.Migraciones
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111111"),
                             Activo = true,
-                            Config = "{}",
+                            Config = "{\"max_avisos_por_turno\":20,\"max_avisos_por_dia_por_jugador\":1,\"vence_min_antes\":60}",
                             CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Info = "{}",
+                            Info = "{\"direccion\":\"Av. Siempreviva 742\",\"horario\":{\"lun-vie\":\"08:00-24:00\",\"sab-dom\":\"09:00-23:00\"},\"duracion_turno_min\":90,\"canchas\":[\"Cancha 1\",\"Cancha 2\",\"Cancha 3\",\"Cancha 4\"],\"precios\":[{\"franja\":\"lun-vie hasta 17\",\"precio\":28000},{\"franja\":\"pico\",\"precio\":40000}],\"clases\":\"Clases grupales martes y jueves 19 h. Consultar por particulares.\",\"otros\":\"Alquiler de paletas $3.000. Vestuarios con ducha.\"}",
                             Nombre = "Club de Prueba",
                             Tipo = "padel",
                             WaPhoneNumberId = "100000000000001",
@@ -431,6 +533,272 @@ namespace Asistente.Api.Datos.Migraciones
                     b.ToTable("uso_ia", (string)null);
                 });
 
+            modelBuilder.Entity("Asistente.Api.Padel.Oferta", b =>
+                {
+                    b.Property<Guid>("TurnoLiberadoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("turno_liberado_id");
+
+                    b.Property<Guid>("ContactoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contacto_id");
+
+                    b.Property<DateTime>("EnviadoEn")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("enviado_en")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("TurnoLiberadoId", "ContactoId");
+
+                    b.HasIndex("ContactoId");
+
+                    b.ToTable("padel_ofertas", (string)null);
+                });
+
+            modelBuilder.Entity("Asistente.Api.Padel.Preferencia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("ContactoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contacto_id");
+
+                    b.Property<short>("DiaSemana")
+                        .HasColumnType("smallint")
+                        .HasColumnName("dia_semana");
+
+                    b.Property<TimeOnly>("HoraDesde")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("hora_desde");
+
+                    b.Property<TimeOnly>("HoraHasta")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("hora_hasta");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContactoId");
+
+                    b.ToTable("padel_preferencias", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_padel_preferencias_dia", "dia_semana between 0 and 6");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000001"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000001"),
+                            DiaSemana = (short)1,
+                            HoraDesde = new TimeOnly(19, 0, 0),
+                            HoraHasta = new TimeOnly(22, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000002"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000001"),
+                            DiaSemana = (short)3,
+                            HoraDesde = new TimeOnly(19, 0, 0),
+                            HoraHasta = new TimeOnly(22, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000003"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000002"),
+                            DiaSemana = (short)1,
+                            HoraDesde = new TimeOnly(18, 0, 0),
+                            HoraHasta = new TimeOnly(21, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000004"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000002"),
+                            DiaSemana = (short)5,
+                            HoraDesde = new TimeOnly(20, 0, 0),
+                            HoraHasta = new TimeOnly(23, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000005"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000003"),
+                            DiaSemana = (short)2,
+                            HoraDesde = new TimeOnly(19, 0, 0),
+                            HoraHasta = new TimeOnly(23, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000006"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000004"),
+                            DiaSemana = (short)2,
+                            HoraDesde = new TimeOnly(8, 0, 0),
+                            HoraHasta = new TimeOnly(11, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000007"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000004"),
+                            DiaSemana = (short)4,
+                            HoraDesde = new TimeOnly(8, 0, 0),
+                            HoraHasta = new TimeOnly(11, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000008"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000005"),
+                            DiaSemana = (short)3,
+                            HoraDesde = new TimeOnly(20, 0, 0),
+                            HoraHasta = new TimeOnly(23, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000009"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000005"),
+                            DiaSemana = (short)1,
+                            HoraDesde = new TimeOnly(19, 0, 0),
+                            HoraHasta = new TimeOnly(21, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000010"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000006"),
+                            DiaSemana = (short)6,
+                            HoraDesde = new TimeOnly(10, 0, 0),
+                            HoraHasta = new TimeOnly(14, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000011"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000006"),
+                            DiaSemana = (short)0,
+                            HoraDesde = new TimeOnly(10, 0, 0),
+                            HoraHasta = new TimeOnly(14, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000012"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000007"),
+                            DiaSemana = (short)4,
+                            HoraDesde = new TimeOnly(19, 0, 0),
+                            HoraHasta = new TimeOnly(22, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000013"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000008"),
+                            DiaSemana = (short)5,
+                            HoraDesde = new TimeOnly(18, 0, 0),
+                            HoraHasta = new TimeOnly(22, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000014"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000008"),
+                            DiaSemana = (short)6,
+                            HoraDesde = new TimeOnly(16, 0, 0),
+                            HoraHasta = new TimeOnly(20, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000015"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000009"),
+                            DiaSemana = (short)0,
+                            HoraDesde = new TimeOnly(17, 0, 0),
+                            HoraHasta = new TimeOnly(21, 0, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000016"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000010"),
+                            DiaSemana = (short)3,
+                            HoraDesde = new TimeOnly(19, 0, 0),
+                            HoraHasta = new TimeOnly(21, 30, 0)
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-cccc-000000000017"),
+                            ContactoId = new Guid("11111111-1111-1111-bbbb-000000000010"),
+                            DiaSemana = (short)1,
+                            HoraDesde = new TimeOnly(20, 0, 0),
+                            HoraHasta = new TimeOnly(23, 0, 0)
+                        });
+                });
+
+            modelBuilder.Entity("Asistente.Api.Padel.TurnoLiberado", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("Cancha")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("cancha");
+
+                    b.Property<DateTime>("CreadoEn")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("creado_en")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uuid")
+                        .HasColumnName("creado_por");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("borrador")
+                        .HasColumnName("estado");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha");
+
+                    b.Property<TimeOnly>("Hora")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("hora");
+
+                    b.Property<Guid>("NegocioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("negocio_id");
+
+                    b.Property<long>("Numero")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("numero");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Numero"));
+
+                    b.Property<Guid?>("TomadoPor")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tomado_por");
+
+                    b.Property<DateTime>("VenceEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("vence_en");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreadoPor");
+
+                    b.HasIndex("TomadoPor");
+
+                    b.HasIndex("NegocioId", "Estado");
+
+                    b.ToTable("padel_turnos_liberados", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_padel_turnos_liberados_estado", "estado in ('borrador', 'ofrecido', 'tomado', 'vencido', 'cancelado')");
+                        });
+                });
+
             modelBuilder.Entity("Asistente.Api.Nucleo.Contacto", b =>
                 {
                     b.HasOne("Asistente.Api.Nucleo.Negocio", "Negocio")
@@ -496,6 +864,57 @@ namespace Asistente.Api.Datos.Migraciones
                         .IsRequired();
 
                     b.Navigation("Negocio");
+                });
+
+            modelBuilder.Entity("Asistente.Api.Padel.Oferta", b =>
+                {
+                    b.HasOne("Asistente.Api.Nucleo.Contacto", "Contacto")
+                        .WithMany()
+                        .HasForeignKey("ContactoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Asistente.Api.Padel.TurnoLiberado", "TurnoLiberado")
+                        .WithMany()
+                        .HasForeignKey("TurnoLiberadoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Contacto");
+
+                    b.Navigation("TurnoLiberado");
+                });
+
+            modelBuilder.Entity("Asistente.Api.Padel.Preferencia", b =>
+                {
+                    b.HasOne("Asistente.Api.Nucleo.Contacto", "Contacto")
+                        .WithMany()
+                        .HasForeignKey("ContactoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Contacto");
+                });
+
+            modelBuilder.Entity("Asistente.Api.Padel.TurnoLiberado", b =>
+                {
+                    b.HasOne("Asistente.Api.Nucleo.Staff", null)
+                        .WithMany()
+                        .HasForeignKey("CreadoPor");
+
+                    b.HasOne("Asistente.Api.Nucleo.Negocio", "Negocio")
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Asistente.Api.Nucleo.Contacto", "Tomador")
+                        .WithMany()
+                        .HasForeignKey("TomadoPor");
+
+                    b.Navigation("Negocio");
+
+                    b.Navigation("Tomador");
                 });
 
             modelBuilder.Entity("Asistente.Api.Nucleo.Negocio", b =>
