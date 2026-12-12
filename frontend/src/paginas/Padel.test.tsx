@@ -200,4 +200,39 @@ describe('Jugadores', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('La hora de inicio tiene que ser anterior a la de fin.')
     expect(screen.getByRole('button', { name: 'Guardar franjas de Marcos Prueba' })).toBeInTheDocument()
   })
+
+  it('importa un CSV como texto, muestra el resumen con filas rechazadas y refresca la lista', async () => {
+    const llamadas: [string, Opciones | undefined][] = []
+    let listas = 0
+    doble = async (r, o) => {
+      llamadas.push([r, o])
+      if (r === '/api/contactos/importar') {
+        return { creados: 2, yaExistian: 1, rechazadas: [{ fila: 4, motivo: 'Sin consentimiento: acepta_avisos tiene que decir si.' }] }
+      }
+      listas++
+      return []
+    }
+    mostrar(<Jugadores />)
+
+    const csv = 'telefono,nombre,acepta_avisos\n5491100000001,Ana Prueba,si'
+    await userEvent.upload(await screen.findByLabelText('Archivo CSV de jugadores'), new File([csv], 'jugadores.csv', { type: 'text/csv' }))
+
+    expect(await screen.findByText(/Creados: 2\. Ya existían: 1\. Rechazadas: 1\./)).toBeInTheDocument()
+    expect(screen.getByText(/Fila 4: Sin consentimiento/)).toBeInTheDocument()
+    expect(screen.getAllByText(/no reciben avisos hasta aceptar por WhatsApp|hasta que acepten por WhatsApp/).length).toBeGreaterThan(0)
+    expect(llamadas.find(([r]) => r === '/api/contactos/importar')?.[1]).toEqual({ cuerpo: csv, tipoContenido: 'text/csv' })
+    await vi.waitFor(() => expect(listas).toBeGreaterThan(1))
+  })
+
+  it('si la API rechaza el archivo muestra el motivo', async () => {
+    doble = async (r) => {
+      if (r === '/api/contactos/importar') throw new ErrorApi(400, 'Falta la columna acepta_avisos.')
+      return []
+    }
+    mostrar(<Jugadores />)
+
+    await userEvent.upload(await screen.findByLabelText('Archivo CSV de jugadores'), new File(['telefono\n5491100000001'], 'j.csv', { type: 'text/csv' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Falta la columna acepta_avisos.')
+  })
 })

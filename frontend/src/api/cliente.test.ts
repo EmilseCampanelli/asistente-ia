@@ -56,4 +56,15 @@ describe('cliente de API', () => {
     expect(init.method).toBe('POST')
     expect(init.body).toBe('{"mensaje":"hola"}')
   })
+
+  it('con tipoContenido manda el texto crudo, sin convertirlo a JSON', async () => {
+    const fetchFn = vi.fn().mockResolvedValue(respuesta(200, {}))
+    const pedir = crearClienteApi({ urlBase: 'http://api.test', obtenerToken: async () => 't', fetchFn })
+
+    await pedir('/api/contactos/importar', { cuerpo: 'telefono,nombre\n5491100000001,Ana', tipoContenido: 'text/csv' })
+
+    const [, init] = fetchFn.mock.calls[0] as [string, RequestInit]
+    expect((init.headers as Record<string, string>)['Content-Type']).toBe('text/csv')
+    expect(init.body).toBe('telefono,nombre\n5491100000001,Ana')
+  })
 })

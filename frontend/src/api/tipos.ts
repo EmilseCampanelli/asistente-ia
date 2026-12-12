@@ -113,3 +113,9 @@ export interface Jugador {
   recibeAvisos: boolean
   preferencias: FranjaPreferencia[]
 }
+
+export interface ResultadoImportacion {
+  creados: number
+  yaExistian: number
+  rechazadas: { fila: number; motivo: string }[]
+}

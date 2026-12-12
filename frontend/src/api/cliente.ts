@@ -16,6 +16,8 @@ export interface OpcionesCliente {
 export interface OpcionesPedido {
   metodo?: string
   cuerpo?: unknown
+  /** Si se indica, `cuerpo` es un texto que se manda tal cual con este Content-Type (por ejemplo `text/csv`). */
+  tipoContenido?: string
 }
 
 export type Pedir = <T>(ruta: string, opciones?: OpcionesPedido) => Promise<T>
@@ -27,13 +29,13 @@ export function crearClienteApi({ urlBase, obtenerToken, fetchFn }: OpcionesClie
     if (!token) throw new ErrorApi(401, 'No hay sesión iniciada')
 
     const cabeceras: Record<string, string> = { Authorization: `Bearer ${token}` }
-    if (opciones.cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json'
+    if (opciones.cuerpo !== undefined) cabeceras['Content-Type'] = opciones.tipoContenido ?? 'application/json'
 
     const llamar = fetchFn ?? fetch
     const respuesta = await llamar(`${urlBase.replace(/\/+$/, '')}${ruta}`, {
       method: opciones.metodo ?? (opciones.cuerpo === undefined ? 'GET' : 'POST'),
       headers: cabeceras,
-      body: opciones.cuerpo === undefined ? undefined : JSON.stringify(opciones.cuerpo),
+      body: opciones.cuerpo === undefined ? undefined : opciones.tipoContenido ? String(opciones.cuerpo) : JSON.stringify(opciones.cuerpo),
     })
 
     if (!respuesta.ok) throw new ErrorApi(respuesta.status, await mensajeDeError(respuesta))
