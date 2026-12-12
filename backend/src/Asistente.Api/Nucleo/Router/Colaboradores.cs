@@ -16,18 +16,8 @@ public interface IConversadorIA
     Task Responder(Negocio negocio, Contacto contacto, Mensaje mensaje, CancellationToken ct);
 }
 
-/// <summary>Alerta al staff. La implementación real (plantilla fuera de ventana, etc.) llega en N-09.</summary>
+/// <summary>Alerta al staff. Implementación: <c>Nucleo/Alertas/AlertasStaff</c>.</summary>
 public interface IAlertasStaff
 {
     Task AlertarStaff(Negocio negocio, string texto, string linkPanel, CancellationToken ct);
-}
-
-/// <summary>Provisorio hasta N-09: solo deja registro en el log.</summary>
-public class AlertasStaffPendiente(ILogger<AlertasStaffPendiente> log) : IAlertasStaff
-{
-    public Task AlertarStaff(Negocio negocio, string texto, string linkPanel, CancellationToken ct)
-    {
-        log.LogInformation("Alerta al staff del negocio {NegocioId} sin implementar todavía (N-09)", negocio.Id);
-        return Task.CompletedTask;
-    }
 }

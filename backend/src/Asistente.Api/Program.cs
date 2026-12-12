@@ -1,5 +1,6 @@
 using Asistente.Api.Datos;
 using Asistente.Api.Nucleo;
+using Asistente.Api.Nucleo.Alertas;
 using Asistente.Api.Nucleo.IA;
 using Asistente.Api.Nucleo.Router;
 using Asistente.Api.Nucleo.Webhook;
@@ -21,7 +22,8 @@ builder.Services.Configure<OpcionesIA>(builder.Configuration.GetSection(Opciones
 // El IChatClient se crea recién al conversar: sin IA:ApiKey la app arranca y falla solo ahí, con error claro.
 builder.Services.AddSingleton<IChatClient>(sp => FabricaChatClient.Crear(sp.GetRequiredService<IOptions<OpcionesIA>>().Value));
 builder.Services.AddScoped<IConversadorIA, ConversadorIA>();
-builder.Services.AddScoped<IAlertasStaff, AlertasStaffPendiente>(); // N-09
+builder.Services.AddScoped<IAlertasStaff, AlertasStaff>();
+builder.Services.AddScoped<DerivadorAHumano>();
 builder.Services.AddHostedService<ProcesadorMensajes>();
 
 builder.Services.Configure<OpcionesWhatsApp>(builder.Configuration.GetSection(OpcionesWhatsApp.Seccion));

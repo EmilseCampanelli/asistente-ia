@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Asistente.Api.Datos;
+using Asistente.Api.Nucleo.Alertas;
 using Asistente.Api.Nucleo.Router;
 using Asistente.Api.Nucleo.WhatsApp;
 using Microsoft.EntityFrameworkCore;
@@ -16,18 +17,16 @@ namespace Asistente.Api.Nucleo.IA;
 public class ConversadorIA(
     AppDbContext db,
     ClienteWhatsApp whatsApp,
-    IAlertasStaff alertas,
+    DerivadorAHumano derivador,
     IServiceProvider servicios,
     IEnumerable<IVerticalIA> verticales,
     IOptions<OpcionesIA> opciones,
-    IConfiguration config,
     TimeProvider reloj,
     ILogger<ConversadorIA> log) : IConversadorIA
 {
     public const int MaxRondasTools = 5;
     public const int MaxMensajesHistorial = 20;
-    private static readonly TimeSpan PausaDerivacion = TimeSpan.FromHours(12);
-    public const string TextoDerivacion = "Prefiero que te ayude una persona del equipo con esto. Ya les avisé y te escriben en cuanto puedan.";
+    private const string ResumenPorTope = "La IA no pudo resolver la conversación.";
 
     private readonly OpcionesIA _opc = opciones.Value;
 
@@ -44,7 +43,10 @@ public class ConversadorIA(
         }
 
         var vertical = verticales.FirstOrDefault(v => v.TipoNegocio == negocio.Tipo);
-        var tools = vertical?.Tools(negocio, contacto) ?? [];
+        // Tool común: derivar_a_humano. Si la IA deriva, el cliente ya recibió el aviso y se corta el ciclo.
+        var derivado = false;
+        List<AIFunction> tools = [.. (vertical?.Tools(negocio, contacto) ?? []).Where(t => t.Name != DerivadorAHumano.NombreTool)];
+        tools.Add(derivador.CrearTool(negocio, contacto, () => derivado = true));
         var opcionesChat = new ChatOptions { Tools = [.. tools], MaxOutputTokens = _opc.MaxTokensSalida };
 
         var conversacion = new List<ChatMessage> { new(ChatRole.System, ArmarPrompt(negocio, vertical)) };
@@ -72,6 +74,7 @@ public class ConversadorIA(
                 var resultado = await EjecutarTool(tools, llamada, ct);
                 conversacion.Add(new ChatMessage(ChatRole.Tool, [new FunctionResultContent(llamada.CallId, resultado)]));
             }
+            if (derivado) return;
         }
     }
 
@@ -123,17 +126,8 @@ public class ConversadorIA(
         }
     }
 
-    private async Task Derivar(Negocio negocio, Contacto contacto, CancellationToken ct)
-    {
-        // Provisorio hasta N-09, que extrae derivar_a_humano a un servicio común.
-        var ahora = reloj.GetUtcNow().UtcDateTime;
-        contacto.PausadoHasta = ahora + PausaDerivacion;
-        contacto.UltimaAlertaEn = ahora;
-        await db.SaveChangesAsync(ct);
-        await alertas.AlertarStaff(negocio, "La IA no pudo resolver una conversación. Revisala en el panel.",
-            config["Panel:Url"] ?? "http://localhost:5173", ct);
-        await whatsApp.EnviarTexto(negocio, contacto.Telefono, TextoDerivacion, ct: ct);
-    }
+    private Task Derivar(Negocio negocio, Contacto contacto, CancellationToken ct) =>
+        derivador.Derivar(negocio, contacto, ResumenPorTope, ct);
 
     private string ArmarPrompt(Negocio negocio, IVerticalIA? vertical)
     {

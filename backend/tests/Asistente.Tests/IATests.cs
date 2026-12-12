@@ -1,5 +1,6 @@
 using Asistente.Api.Datos;
 using Asistente.Api.Nucleo;
+using Asistente.Api.Nucleo.Alertas;
 using Asistente.Api.Nucleo.IA;
 using Asistente.Api.Nucleo.Router;
 using Asistente.Api.Nucleo.WhatsApp;
@@ -70,7 +71,8 @@ public class IATests(PostgresFixture postgres)
         var servicios = new ServiceCollection().AddSingleton<IChatClient>(chat).BuildServiceProvider();
         var opciones = Options.Create(new OpcionesIA { Proveedor = "anthropic", Modelo = "modelo-configurado" });
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Panel:Url"] = "https://panel.prueba" }).Build();
-        var ia = new ConversadorIA(db, wa, alertas, servicios, [new VerticalFalsa(tools)], opciones, config, reloj, NullLogger<ConversadorIA>.Instance);
+        var derivador = new DerivadorAHumano(db, wa, alertas, config, reloj);
+        var ia = new ConversadorIA(db, wa, derivador, servicios, [new VerticalFalsa(tools)], opciones, reloj, NullLogger<ConversadorIA>.Instance);
 
         var club = await db.Negocios.SingleAsync(n => n.Id == AppDbContext.ClubId);
         club.Info = Info; // solo en memoria: no se guarda
@@ -191,7 +193,27 @@ public class IATests(PostgresFixture postgres)
         await using var db = postgres.CrearContexto();
         var contacto = await db.Contactos.SingleAsync(c => c.Id == e.Contacto.Id);
         Assert.True(contacto.PausadoHasta > DateTime.UtcNow.AddHours(11));
-        Assert.Contains("persona del equipo", (await TextosBot(e.Telefono)).Single());
+        Assert.Contains("Le avisé a", (await TextosBot(e.Telefono)).Single());
+    }
+
+    [Fact]
+    public async Task Si_la_IA_llama_a_derivar_a_humano_se_deriva_y_no_se_vuelve_a_llamar_ni_a_responder()
+    {
+        var chat = new ChatFalso((_, _) => new(new ChatMessage(ChatRole.Assistant,
+            [new FunctionCallContent("c1", "derivar_a_humano", new Dictionary<string, object?> { ["resumen"] = "Pide hablar con alguien" })])),
+            (_, _) => Texto("esto no debería enviarse"));
+        var e = await Crear(chat);
+
+        await e.Ia.Responder(e.Club, e.Contacto, await Entrante(e, "quiero hablar con una persona"), CancellationToken.None);
+
+        Assert.Equal(1, chat.Llamadas);
+        Assert.Equal(1, e.Alertas.Llamadas);
+        await using var db = postgres.CrearContexto();
+        var contacto = await db.Contactos.SingleAsync(c => c.Id == e.Contacto.Id);
+        Assert.True(contacto.PausadoHasta > DateTime.UtcNow.AddHours(11));
+        var enviados = await TextosBot(e.Telefono);
+        Assert.Contains("Le avisé a", enviados.Single());
+        Assert.DoesNotContain("no debería", enviados.Single());
     }
 
     [Fact]

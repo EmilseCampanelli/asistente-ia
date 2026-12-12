@@ -19,7 +19,7 @@ Marcá `[x]` al terminar. Una tarea por commit. Responsable entre corchetes.
 - [x] **N-08 [Dev]** IA: `IChatClient` con el adaptador de Anthropic por configuración, prompt compuesto, historial, tools con tope, `uso_ia`, reintento.
   *Hecho cuando:* una pregunta sobre la info del negocio se responde bien (N1), queda registro en `uso_ia` (N7) y el proveedor se elige por configuración (N6).
   *Nota:* probada con un doble de `IChatClient`. Pendiente: probar N1 contra el modelo real cuando esté cargada `IA__ApiKey`.
-- [ ] **N-09 [Dev]** `derivar_a_humano` y `AlertarStaff`, con pausa de 12 h y límite de alertas.
+- [x] **N-09 [Dev]** `derivar_a_humano` y `AlertarStaff`, con pausa de 12 h y límite de alertas.
   *Hecho cuando:* los criterios de N3 pasan.
 - [ ] **N-10 [Dev]** Envíos con ventana de 24 h y regla de consentimiento dentro de `EnviarPlantilla`.
   *Hecho cuando:* prueba que confirma que a un contacto dado de baja no se le envía una plantilla de aviso.
