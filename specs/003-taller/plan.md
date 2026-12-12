@@ -98,6 +98,14 @@ Los pedidos de turno usan `solicitudes` del núcleo con `detalle = {"motivo": "s
 | `GET /api/taller/diagnosticos` | Lista, más recientes primero |
 | `PUT /api/taller/diagnosticos/{id}/correccion` | Guarda lo que encontró el mecánico |
 
+Implementado en `Taller/Vehiculos.cs` y `Taller/EndpointsTaller.cs` (usuario de un negocio que no es taller: 403; vehículo de otro negocio: 404). Detalles:
+
+- `PUT .../estado` recibe `{ "estado": "..." }`. Es un UPDATE condicional sobre la orden abierta (solo si el estado cambia); si no hay orden abierta la crea, y `entregado` sin orden abierta responde 409. Repetir el mismo estado no vuelve a avisar. Cada cambio borra `avisado_en` y lo vuelve a marcar solo si el aviso salió.
+- Aviso: dentro de 24 h, texto; fuera, plantilla `estado_vehiculo` con 2 parámetros (`"Fiat Cronos (ABC123)"` y el estado en palabras, por ejemplo "está listo para retirar"), solo si el cliente aceptó avisos. Si el aviso falla, el estado queda cambiado y la respuesta trae `avisado: false`.
+- `POST /api/taller/vehiculos` recibe patente y teléfono (obligatorios), nombre, marca, modelo, anio, km, ultimoService e intervaloMeses (por defecto, el de `config`). El cliente nuevo se crea con `acepta_avisos = false`.
+- `POST .../service` recibe `{ fecha?, km? }` (por defecto hoy, hora de Argentina; el km solo cambia si se manda).
+- La importación de vehículos por CSV (spec 004 A7) no está en este plan; se resuelve con A-10.
+
 ## Tareas programadas
 
 `Tareas/RecordatoriosService`: una vez por día a las 10:00 de Argentina. Vehículos con `ultimo_service + intervalo_meses <= hoy + dias_anticipacion_service`, sin recordatorio en los últimos `dias_entre_recordatorios`, de contactos con avisos aceptados → plantilla `recordatorio_service` y actualizar `ultimo_recordatorio_en`. Como `ultimo_recordatorio_en` se actualiza en cada envío, correrla dos veces no duplica avisos.

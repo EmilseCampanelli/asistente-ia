@@ -37,6 +37,7 @@ builder.Services.AddScoped<Asistente.Api.Panel.Conversaciones>();
 builder.Services.AddScoped<Asistente.Api.Panel.Inicio>();
 builder.Services.AddScoped<Asistente.Api.Panel.MiNegocio>();
 builder.Services.AddScoped<Asistente.Api.Panel.ContactosPanel>();
+builder.Services.AddScoped<Asistente.Api.Taller.Vehiculos>();
 // CORS: solo el origen del panel.
 var origenPanel = (builder.Configuration["Panel:Url"] ?? "http://localhost:5173").TrimEnd('/');
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origenPanel).AllowAnyHeader().AllowAnyMethod()));
@@ -60,6 +61,7 @@ app.MapGet("/salud", () => Results.Ok(new { estado = "ok" }));
 app.MapWebhookWhatsApp();
 Asistente.Api.Panel.EndpointsPanel.MapEndpointsPanel(app);
 Asistente.Api.Padel.EndpointsPadel.MapEndpointsPadel(app);
+Asistente.Api.Taller.EndpointsTaller.MapEndpointsTaller(app);
 
 app.Run();
 

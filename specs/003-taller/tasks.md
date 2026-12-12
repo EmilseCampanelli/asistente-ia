@@ -7,8 +7,9 @@ Requiere 001-nucleo hasta N-11. Si pádel ya está hecho, reutilizar los pedidos
   *Nota:* probado con Testcontainers (migración `Taller`). Pendiente: aplicarla a Supabase (lo decide Emi).
 - [ ] **T-02 [Pareja + Emi]** Primera versión de `docs/taller-fallas-comunes.md` con al menos 15 síntomas.
   *Hecho cuando:* está revisado por tu pareja.
-- [ ] **T-03 [Dev]** Endpoints de vehículos y cambio de estado con aviso al cliente.
+- [x] **T-03 [Dev]** Endpoints de vehículos y cambio de estado con aviso al cliente.
   *Hecho cuando:* casos 3 y 4 pasan por API.
+  *Nota:* probado en `TallerVehiculosTests` (12 pruebas). Pendientes: la importación de vehículos por CSV (spec 004 A7) no está en el plan de 003; queda para A-10 si Emi lo confirma. La plantilla `estado_vehiculo` se envía con 2 parámetros (vehículo, estado en palabras): hay que cargarla así al aprobarla (T-10).
 - [ ] **T-04 [Dev]** Tool `consultar_estado_vehiculo`.
   *Hecho cuando:* caso 5 pasa.
 - [ ] **T-05 [Dev]** Prompt de diagnóstico y tool `guardar_diagnostico`, con fotos.
