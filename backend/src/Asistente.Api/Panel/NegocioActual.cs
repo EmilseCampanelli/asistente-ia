@@ -102,6 +102,20 @@ public static class EndpointsPanel
             ConUsuario(http, u => c.Responder(u, contactoId, cuerpo, ct)));
         api.MapPost("/conversaciones/{contactoId:guid}/devolver-al-asistente", (HttpContext http, Conversaciones c, Guid contactoId, CancellationToken ct) =>
             ConUsuario(http, u => c.DevolverAlAsistente(u, contactoId, ct)));
+
+        // Inicio (A2), negocio y equipo (A9), contactos e importación CSV (A6).
+        api.MapGet("/inicio", (HttpContext http, Inicio inicio, CancellationToken ct) =>
+            ConUsuario(http, u => inicio.Ver(u, ct)));
+        api.MapGet("/negocio", (HttpContext http, MiNegocio n, CancellationToken ct) =>
+            ConUsuario(http, u => n.Ver(u, ct)));
+        api.MapPut("/negocio/info", (HttpContext http, MiNegocio n, System.Text.Json.JsonElement info, CancellationToken ct) =>
+            ConUsuario(http, u => n.EditarInfo(u, info, ct)));   // solo dueño: lo controla EditarInfo con EsDueno
+        api.MapGet("/staff", (HttpContext http, MiNegocio n, CancellationToken ct) =>
+            ConUsuario(http, u => n.Equipo(u, ct)));
+        api.MapGet("/contactos", (HttpContext http, ContactosPanel c, CancellationToken ct) =>
+            ConUsuario(http, u => c.Listar(u, ct)));
+        api.MapPost("/contactos/importar", (HttpContext http, ContactosPanel c, CancellationToken ct) =>
+            ConUsuario(http, u => c.Importar(u, http.Request, ct)));
     }
 
     private static Task<IResult> ConUsuario(HttpContext http, Func<UsuarioActual, Task<IResult>> accion)

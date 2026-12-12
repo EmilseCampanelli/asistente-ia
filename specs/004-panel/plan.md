@@ -29,14 +29,14 @@
 | `GET /api/conversaciones/{contactoId}` | Mensajes en orden |
 | `POST /api/conversaciones/{contactoId}/responder` | Body `texto` (hasta 4000); 400 si está vacío; 422 si está fuera de la ventana de 24 h (no se manda plantilla); 502 si Meta falla. Se guarda con `rol = 'persona'`. No cambia `pausado_hasta` |
 | `POST /api/conversaciones/{contactoId}/devolver-al-asistente` | `UPDATE contactos SET pausado_hasta = null` del negocio; 404 si no es suyo |
-| `GET /api/contactos` · `POST /api/contactos/importar` | Lista e importación CSV (columnas según el rubro) |
-| `GET /api/staff` | Quiénes reciben alertas |
+| `GET /api/contactos` · `POST /api/contactos/importar` | Lista (hasta 500) e importación CSV (`Panel/Contactos.cs`, `Panel/LectorCsv.cs`). El cuerpo es el CSV crudo (`text/csv`, hasta 512 KB y 1000 filas; separador coma o punto y coma; primera fila con los nombres de columna). Columnas: `telefono` (con código de país, 11 a 15 dígitos; se aceptan `+`, espacios y guiones), `nombre` y, en pádel, `acepta_avisos` (obligatoria: las filas sin "si" se rechazan). **Nunca marca `acepta_avisos`**: los contactos nuevos quedan sin consentimiento hasta que el jugador acepta por WhatsApp; a los que ya existen no se les cambia nada. Responde `creados`, `yaExistian` y `rechazadas` (`fila` y `motivo`, sin datos personales). En taller solo crea contactos; las columnas de vehículos llegan con 003 |
+| `GET /api/staff` | Equipo del negocio: nombre, rol y quién recibe alertas (`Panel/MiNegocio.cs`) |
 
 Los endpoints propios de cada rubro están en los planes de 002 y 003.
 
 ## Métricas de la semana (`GET /api/inicio`)
 
-Consultas simples sobre las tablas existentes, sin tablas nuevas:
+Consultas simples sobre las tablas existentes, sin tablas nuevas (`Panel/Inicio.cs`; "de la semana" = últimos 7 días; la respuesta trae `pendientes` y `semana`; lo de pádel viene de `Padel/MetricasPadel.cs`, y `semana.padel` es null en taller). `PUT /api/negocio/info` recibe el objeto JSON completo de `info` (hasta 20 000 caracteres) y reemplaza el anterior; el asistente lo lee de la base en cada respuesta.
 
 - Conversaciones atendidas por el asistente: contactos distintos con mensajes de `rol = 'bot'`.
 - Pedidos de turno: creados, confirmados, rechazados.

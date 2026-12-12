@@ -13,8 +13,9 @@ Las tareas de API (A-02 a A-05) requieren 001-nucleo hasta N-08. Las pantallas d
 - [x] **A-04 [Dev]** Endpoints de conversaciones (lista, detalle, responder, devolver al asistente).
   *Hecho cuando:* criterios de A4 pasan por API.
   *Nota:* probado en `PanelConversacionesTests` (Postgres real, WhatsApp simulado, JWT de prueba): orden de la lista (derivadas sin responder primero), detalle en orden, responder dentro de 24 h (se guarda `persona`), 422 fuera de 24 h sin enviar nada, 400 con texto vacío, devolver limpia `pausado_hasta` y 404 entre negocios. **Decisión tomada (a confirmar):** responder no cambia `pausado_hasta` (el bot sigue pausado hasta devolverla o hasta que venza); "sin responder" = derivada y sin mensaje de persona posterior al último del cliente.
-- [ ] **A-05 [Dev]** Endpoints de negocio, staff, contactos e importación CSV, e `/api/inicio`.
+- [x] **A-05 [Dev]** Endpoints de negocio, staff, contactos e importación CSV, e `/api/inicio`.
   *Hecho cuando:* criterios de A2, A6 (importación) y A9 pasan por API.
+  *Nota:* probado en `PanelNegocioTests` (Postgres real, JWT de prueba). **Decisión tomada (a confirmar por Emi):** la importación CSV nunca marca `acepta_avisos`; en pádel exige la columna `acepta_avisos` (si/no), rechaza e informa las filas sin "si" y crea las demás con `acepta_avisos = false` (el consentimiento lo da el jugador por WhatsApp), así que esos jugadores no reciben avisos hasta entonces. Si Emi quiere que la declaración del club cuente como consentimiento, hay que decirlo en la spec 002/004. **Pendiente (tareas de taller):** `/api/inicio` no trae todavía las métricas de taller (avisos de service, diagnósticos, vehículos listos) y la importación en taller solo crea contactos (`telefono`, `nombre`); las columnas de vehículos se suman cuando exista la tabla (003).
 - [ ] **A-06 [Dev]** Crear el frontend (Vite + React + TS + Tailwind + shadcn/ui), login con Supabase, cliente de API con el token, navegación inferior.
   *Hecho cuando:* se entra con el usuario de prueba y se ve la navegación según el rubro.
 - [ ] **A-07 [Dev]** Pantallas Inicio y Pedidos.
