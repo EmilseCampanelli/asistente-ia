@@ -92,6 +92,16 @@ public static class EndpointsPanel
             ConUsuario(http, u => pedidos.Confirmar(u, id, cuerpo, ct)));
         api.MapPost("/solicitudes/{id:guid}/rechazar", (HttpContext http, PedidosTurno pedidos, Guid id, ResolverPedido? cuerpo, CancellationToken ct) =>
             ConUsuario(http, u => pedidos.Rechazar(u, id, cuerpo, ct)));
+
+        // Conversaciones (A4).
+        api.MapGet("/conversaciones", (HttpContext http, Conversaciones c, CancellationToken ct) =>
+            ConUsuario(http, u => c.Listar(u, ct)));
+        api.MapGet("/conversaciones/{contactoId:guid}", (HttpContext http, Conversaciones c, Guid contactoId, CancellationToken ct) =>
+            ConUsuario(http, u => c.Detalle(u, contactoId, ct)));
+        api.MapPost("/conversaciones/{contactoId:guid}/responder", (HttpContext http, Conversaciones c, Guid contactoId, ResponderConversacion? cuerpo, CancellationToken ct) =>
+            ConUsuario(http, u => c.Responder(u, contactoId, cuerpo, ct)));
+        api.MapPost("/conversaciones/{contactoId:guid}/devolver-al-asistente", (HttpContext http, Conversaciones c, Guid contactoId, CancellationToken ct) =>
+            ConUsuario(http, u => c.DevolverAlAsistente(u, contactoId, ct)));
     }
 
     private static Task<IResult> ConUsuario(HttpContext http, Func<UsuarioActual, Task<IResult>> accion)

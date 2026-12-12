@@ -10,8 +10,9 @@ Las tareas de API (A-02 a A-05) requieren 001-nucleo hasta N-08. Las pantallas d
 - [x] **A-03 [Dev]** Endpoints de pedidos de turno (listar, confirmar, rechazar) con control de concurrencia.
   *Hecho cuando:* criterios de A3 pasan por API.
   *Nota:* probado en `PanelPedidosTests` (Postgres real, WhatsApp simulado, JWT de prueba): lista, confirmar/rechazar, aviso por texto dentro de 24 h y por plantilla fuera, 409 con el nombre de quien resolvió, dos pedidos simultáneos (gana uno solo, un solo aviso) y 404 entre negocios. **Pendiente (P-09, Emi):** la plantilla `solicitud_actualizada` se envía con 3 parámetros de cuerpo: `{{1}}` resultado ("confirmado"/"rechazado"), `{{2}}` día y hora, `{{3}}` mensaje del staff (o "Gracias por escribirnos."); el texto enviado a Meta tiene que respetar ese orden.
-- [ ] **A-04 [Dev]** Endpoints de conversaciones (lista, detalle, responder, devolver al asistente).
+- [x] **A-04 [Dev]** Endpoints de conversaciones (lista, detalle, responder, devolver al asistente).
   *Hecho cuando:* criterios de A4 pasan por API.
+  *Nota:* probado en `PanelConversacionesTests` (Postgres real, WhatsApp simulado, JWT de prueba): orden de la lista (derivadas sin responder primero), detalle en orden, responder dentro de 24 h (se guarda `persona`), 422 fuera de 24 h sin enviar nada, 400 con texto vacío, devolver limpia `pausado_hasta` y 404 entre negocios. **Decisión tomada (a confirmar):** responder no cambia `pausado_hasta` (el bot sigue pausado hasta devolverla o hasta que venza); "sin responder" = derivada y sin mensaje de persona posterior al último del cliente.
 - [ ] **A-05 [Dev]** Endpoints de negocio, staff, contactos e importación CSV, e `/api/inicio`.
   *Hecho cuando:* criterios de A2, A6 (importación) y A9 pasan por API.
 - [ ] **A-06 [Dev]** Crear el frontend (Vite + React + TS + Tailwind + shadcn/ui), login con Supabase, cliente de API con el token, navegación inferior.

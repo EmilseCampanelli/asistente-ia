@@ -25,10 +25,10 @@
 | `GET /api/negocio` · `PUT /api/negocio/info` | Ver y editar `negocios.info` (solo dueño) |
 | `GET /api/solicitudes?estado=pendiente` | Pedidos de turno del negocio (sin `estado`, todos; hasta 100; pendientes del más viejo al más nuevo) |
 | `POST /api/solicitudes/{id}/confirmar` · `POST /api/solicitudes/{id}/rechazar` | Body opcional: `mensaje` (hasta 500 caracteres). `UPDATE ... where estado = 'pendiente'` (guarda `resuelta_por`, `respuesta_staff`, `resuelto_en`); si afecta 0 filas → 404 si no es de su negocio, o 409 con quién lo resolvió. Después avisa al cliente: texto dentro de 24 h, plantilla `solicitud_actualizada` (`{{1}}` resultado, `{{2}}` día y hora, `{{3}}` mensaje) fuera de la ventana y solo con consentimiento. El pedido queda resuelto aunque el aviso falle; la respuesta trae `avisado` (`Panel/PedidosTurno.cs`) |
-| `GET /api/conversaciones` | Por contacto: último mensaje, si está derivada, si está dentro de 24 h |
+| `GET /api/conversaciones` | Por contacto con mensajes: último mensaje, `derivada` (`pausado_hasta` futuro), `sinResponder` (derivada y sin mensaje de persona posterior al último del cliente), `dentroDeVentana24h`. Primero las derivadas sin responder, después las más recientes; hasta 100 (`Panel/Conversaciones.cs`) |
 | `GET /api/conversaciones/{contactoId}` | Mensajes en orden |
-| `POST /api/conversaciones/{contactoId}/responder` | Texto; 422 si está fuera de la ventana de 24 h. Se guarda con `rol = 'persona'` |
-| `POST /api/conversaciones/{contactoId}/devolver-al-asistente` | `pausado_hasta = null` |
+| `POST /api/conversaciones/{contactoId}/responder` | Body `texto` (hasta 4000); 400 si está vacío; 422 si está fuera de la ventana de 24 h (no se manda plantilla); 502 si Meta falla. Se guarda con `rol = 'persona'`. No cambia `pausado_hasta` |
+| `POST /api/conversaciones/{contactoId}/devolver-al-asistente` | `UPDATE contactos SET pausado_hasta = null` del negocio; 404 si no es suyo |
 | `GET /api/contactos` · `POST /api/contactos/importar` | Lista e importación CSV (columnas según el rubro) |
 | `GET /api/staff` | Quiénes reciben alertas |
 
