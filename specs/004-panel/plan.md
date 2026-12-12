@@ -2,7 +2,7 @@
 
 ## Frontend (`frontend/`)
 
-- **React + Vite + TypeScript**, React Router, TanStack Query (con `refetchInterval: 30_000` en las listas), Tailwind + shadcn/ui.
+- **React + Vite + TypeScript** (estricto), React Router, TanStack Query (con `refetchInterval: 30_000` en las listas), Tailwind + shadcn/ui. Código en `frontend/src/`: `api/` (cliente con el token y tipos de `/api/yo`), `auth/` (sesión de Supabase y `useYo`), `componentes/` (barra inferior, menú lateral), `paginas/`, `navegacion.ts` (secciones por rubro). El rubro sale de `GET /api/yo`; las rutas del otro rubro vuelven al inicio.
 - **Login:** `@supabase/supabase-js` solo para Auth. El token de la sesión va en `Authorization: Bearer` a la API. El panel nunca consulta la base directamente.
 - **Navegación (celular):** barra inferior con Inicio · Pedidos · Conversaciones · [Turnos libres | Vehículos] · Más. "Más" tiene Jugadores o Diagnósticos, Mi negocio y Salir. En pantallas grandes, la misma navegación como menú lateral.
 - El rubro del negocio (`tipo`) define qué secciones se muestran.
@@ -61,3 +61,4 @@ Consultas simples sobre las tablas existentes, sin tablas nuevas (`Panel/Inicio.
 
 - **API:** pruebas de integración de acceso (un usuario de un negocio no puede leer ni modificar otro), confirmar/rechazar con concurrencia, responder fuera de 24 h.
 - **Panel:** pruebas de componentes en las pantallas con acciones (Vitest + Testing Library) y una revisión manual en un celular real por pantalla.
+  - Ya hay Vitest + Testing Library en `frontend/` (`npm test`): cliente de API y navegación por rubro (A-06).
