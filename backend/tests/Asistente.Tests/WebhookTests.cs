@@ -23,6 +23,8 @@ public class WebhookTests(PostgresFixture postgres) : IDisposable
         b.UseSetting("WhatsApp:Modo", "simulado");
         b.UseSetting("WhatsApp:AppSecret", Secreto);
         b.UseSetting("WhatsApp:VerifyToken", VerifyToken);
+        // Estas pruebas miran la cola y los mensajes sin procesar: el worker no tiene que consumirlos.
+        b.ConfigureServices(s => s.Remove(s.Single(d => d.ImplementationType == typeof(ProcesadorMensajes))));
     });
 
     public void Dispose() => _fabrica.Dispose();

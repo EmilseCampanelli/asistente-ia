@@ -1,5 +1,6 @@
 using Asistente.Api.Datos;
 using Asistente.Api.Nucleo;
+using Asistente.Api.Nucleo.Router;
 using Asistente.Api.Nucleo.Webhook;
 using Asistente.Api.Nucleo.WhatsApp;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>((sp, opciones) =>
     opciones.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("Db")));
 builder.Services.AddSingleton<ColaMensajes>();
+builder.Services.AddScoped<IRouterMensajes, RouterPendiente>(); // N-07 lo reemplaza por el router real
+builder.Services.AddHostedService<ProcesadorMensajes>();
 
 builder.Services.Configure<OpcionesWhatsApp>(builder.Configuration.GetSection(OpcionesWhatsApp.Seccion));
 builder.Services.AddSingleton(TimeProvider.System);

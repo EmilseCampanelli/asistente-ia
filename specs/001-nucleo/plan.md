@@ -110,6 +110,8 @@ Implementación (N-05): `Nucleo/Webhook/WebhookWhatsApp.cs` (`MapWebhookWhatsApp
 - Por cada id: cargar mensaje y negocio, pasar por el **router**, marcar `procesado_en` o guardar `error`.
 - Mensajes del mismo teléfono se procesan en orden (un candado por teléfono alcanza para la v1).
 
+Implementación (N-06): `Nucleo/ProcesadorMensajes.cs`. En vez de un candado, cada (negocio, teléfono) tiene una cadena de tareas: los mensajes del mismo teléfono van en orden y los de teléfonos distintos en paralelo. El worker salta los mensajes ya procesados (duplicados en la cola). Si el router falla, se guarda en `error` solo el tipo de la excepción (sin contenido ni datos personales), `procesado_en` queda nulo y no se frena a los mensajes siguientes; se reintenta al reiniciar (dentro de las 24 h). El router se abstrae como `IRouterMensajes` (`Nucleo/Router`); hasta N-07 está `RouterPendiente`, que no responde nada.
+
 ## Router (`Nucleo/Router`), en este orden
 
 1. ¿El teléfono es staff? → texto fijo con el link al panel. Fin.

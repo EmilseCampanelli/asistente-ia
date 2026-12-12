@@ -12,7 +12,7 @@ Marcá `[x]` al terminar. Una tarea por commit. Responsable entre corchetes.
   *Hecho cuando:* pruebas con firma válida e inválida pasan.
 - [x] **N-05 [Dev]** Webhook: GET de verificación y POST que guarda, deduplica, encola y responde 200.
   *Hecho cuando:* el mismo pedido dos veces guarda un solo mensaje y responde en < 2 s (N5).
-- [ ] **N-06 [Dev]** `ProcesadorMensajes` con cola, orden por teléfono y reprocesamiento al arrancar.
+- [x] **N-06 [Dev]** `ProcesadorMensajes` con cola, orden por teléfono y reprocesamiento al arrancar.
   *Hecho cuando:* prueba de integración: un mensaje sin procesar se procesa al reiniciar (N5).
 - [ ] **N-07 [Dev]** Router: staff, upsert de contacto, BAJA/ALTA, botones y pausados.
   *Hecho cuando:* pruebas de N2 y N4 pasan.
