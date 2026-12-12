@@ -2,13 +2,14 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import type { Yo } from '@/api/tipos'
 import { Estructura } from '@/componentes/Estructura'
 import { seccionesDelRubro } from '@/navegacion'
+import { Conversacion } from '@/paginas/Conversacion'
+import { Conversaciones } from '@/paginas/Conversaciones'
 import { Inicio } from '@/paginas/Inicio'
 import { Marcador } from '@/paginas/Marcador'
 import { Mas } from '@/paginas/Mas'
 import { Pedidos } from '@/paginas/Pedidos'
 
 const tareaDe: Record<string, string> = {
-  '/conversaciones': 'A-08',
   '/turnos-libres': 'A-09',
   '/jugadores': 'A-09',
   '/vehiculos': 'A-10',
@@ -24,8 +25,10 @@ export function Rutas({ yo }: { yo: Yo }) {
       <Route element={<Estructura yo={yo} />}>
         <Route path="/" element={<Inicio />} />
         <Route path="/pedidos" element={<Pedidos />} />
+        <Route path="/conversaciones" element={<Conversaciones />} />
+        <Route path="/conversaciones/:contactoId" element={<Conversacion />} />
         {seccionesDelRubro(tipo)
-          .filter((s) => s.ruta !== '/' && s.ruta !== '/pedidos')
+          .filter((s) => s.ruta !== '/' && s.ruta !== '/pedidos' && s.ruta !== '/conversaciones')
           .map((s) => (
             <Route key={s.ruta} path={s.ruta} element={<Marcador titulo={s.titulo} tarea={tareaDe[s.ruta]} />} />
           ))}

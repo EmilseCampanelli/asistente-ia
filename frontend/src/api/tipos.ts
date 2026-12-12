@@ -43,3 +43,24 @@ export interface PedidoResuelto {
   resueltaPor: string
   avisado: boolean
 }
+
+export type RolMensaje = 'cliente' | 'bot' | 'persona'
+
+/** `GET /api/conversaciones`: ya viene ordenada (derivadas sin responder primero, después las más recientes). */
+export interface ConversacionResumen {
+  id: string
+  nombre: string | null
+  telefono: string
+  derivada: boolean
+  sinResponder: boolean
+  dentroDeVentana24h: boolean
+  ultimoMensaje: { rol: RolMensaje; tipo: string; texto: string | null; creadoEn: string }
+}
+
+/** `GET /api/conversaciones/{contactoId}`: mensajes en orden, del más viejo al más nuevo. */
+export interface ConversacionDetalle {
+  contacto: { id: string; nombre: string | null; telefono: string }
+  derivada: boolean
+  dentroDeVentana24h: boolean
+  mensajes: { id: string; rol: RolMensaje; tipo: string; texto: string | null; creadoEn: string }[]
+}
