@@ -32,6 +32,7 @@ builder.Services.AddScoped<IManejadorBotones, Asistente.Api.Padel.BotonesPadel>(
 // Login del panel: JWT de Supabase Auth. El negocio sale de staff.usuario_id (UsuarioActualMiddleware).
 builder.Services.AgregarAutenticacionSupabase(builder.Configuration);
 builder.Services.AddScoped<Asistente.Api.Panel.INegocioActual, Asistente.Api.Panel.NegocioActualJwt>();
+builder.Services.AddScoped<Asistente.Api.Panel.PedidosTurno>();
 // CORS: solo el origen del panel.
 var origenPanel = (builder.Configuration["Panel:Url"] ?? "http://localhost:5173").TrimEnd('/');
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origenPanel).AllowAnyHeader().AllowAnyMethod()));

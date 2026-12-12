@@ -7,8 +7,9 @@ Las tareas de API (A-02 a A-05) requieren 001-nucleo hasta N-08. Las pantallas d
 - [x] **A-02 [Dev]** Autenticación JWT en la API, `UsuarioActual`, CORS y `GET /api/yo`.
   *Hecho cuando:* prueba de integración: un usuario de un negocio recibe 404 al pedir datos de otro (A1).
   *Nota:* probado con `WebApplicationFactory`, Postgres real y tokens ES256 firmados con una clave de prueba inventada (`PanelAutenticacionTests`), sin llamar a Supabase. Se agregó `Microsoft.AspNetCore.Authentication.JwtBearer` (lo nombra el plan). **Pendiente (A-01, Emi):** configurar `Auth__SupabaseUrl` (y `Panel__Url`) en Render y probar con un token real; si el proyecto firma con secreto HS256 en vez de claves asimétricas (JWKS), hay que ajustar la validación. **Pendiente (decisión de Emi):** el paquete trae como dependencia `Microsoft.Bcl.Cryptography` 10.0.2, con un aviso NU1903 de vulnerabilidad; se resuelve cuando salga una versión corregida o fijando una más nueva.
-- [ ] **A-03 [Dev]** Endpoints de pedidos de turno (listar, confirmar, rechazar) con control de concurrencia.
+- [x] **A-03 [Dev]** Endpoints de pedidos de turno (listar, confirmar, rechazar) con control de concurrencia.
   *Hecho cuando:* criterios de A3 pasan por API.
+  *Nota:* probado en `PanelPedidosTests` (Postgres real, WhatsApp simulado, JWT de prueba): lista, confirmar/rechazar, aviso por texto dentro de 24 h y por plantilla fuera, 409 con el nombre de quien resolvió, dos pedidos simultáneos (gana uno solo, un solo aviso) y 404 entre negocios. **Pendiente (P-09, Emi):** la plantilla `solicitud_actualizada` se envía con 3 parámetros de cuerpo: `{{1}}` resultado ("confirmado"/"rechazado"), `{{2}}` día y hora, `{{3}}` mensaje del staff (o "Gracias por escribirnos."); el texto enviado a Meta tiene que respetar ese orden.
 - [ ] **A-04 [Dev]** Endpoints de conversaciones (lista, detalle, responder, devolver al asistente).
   *Hecho cuando:* criterios de A4 pasan por API.
 - [ ] **A-05 [Dev]** Endpoints de negocio, staff, contactos e importación CSV, e `/api/inicio`.

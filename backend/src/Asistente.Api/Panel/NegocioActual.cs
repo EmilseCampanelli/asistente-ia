@@ -84,5 +84,19 @@ public static class EndpointsPanel
                     negocio = new { id = u.NegocioId, nombre = u.NegocioNombre, tipo = u.Tipo }
                 });
         });
+
+        // Pedidos de turno (A3). El negocio y quien resuelve salen del usuario actual.
+        api.MapGet("/solicitudes", (HttpContext http, PedidosTurno pedidos, string? estado, CancellationToken ct) =>
+            ConUsuario(http, u => pedidos.Listar(u, estado, ct)));
+        api.MapPost("/solicitudes/{id:guid}/confirmar", (HttpContext http, PedidosTurno pedidos, Guid id, ResolverPedido? cuerpo, CancellationToken ct) =>
+            ConUsuario(http, u => pedidos.Confirmar(u, id, cuerpo, ct)));
+        api.MapPost("/solicitudes/{id:guid}/rechazar", (HttpContext http, PedidosTurno pedidos, Guid id, ResolverPedido? cuerpo, CancellationToken ct) =>
+            ConUsuario(http, u => pedidos.Rechazar(u, id, cuerpo, ct)));
+    }
+
+    private static Task<IResult> ConUsuario(HttpContext http, Func<UsuarioActual, Task<IResult>> accion)
+    {
+        var usuario = http.ObtenerUsuarioActual();
+        return usuario is null ? Task.FromResult(Results.Unauthorized()) : accion(usuario);
     }
 }

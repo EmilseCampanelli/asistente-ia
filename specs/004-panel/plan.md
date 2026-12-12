@@ -23,8 +23,8 @@
 | `GET /api/yo` | Usuario, rol, negocio y tipo |
 | `GET /api/inicio` | Cantidades de pendientes y métricas de la semana |
 | `GET /api/negocio` · `PUT /api/negocio/info` | Ver y editar `negocios.info` (solo dueño) |
-| `GET /api/solicitudes?estado=pendiente` | Pedidos de turno |
-| `POST /api/solicitudes/{id}/confirmar` · `POST /api/solicitudes/{id}/rechazar` | Body opcional: `mensaje`. `UPDATE ... where estado = 'pendiente'`; si afecta 0 filas → 409 con quién lo resolvió |
+| `GET /api/solicitudes?estado=pendiente` | Pedidos de turno del negocio (sin `estado`, todos; hasta 100; pendientes del más viejo al más nuevo) |
+| `POST /api/solicitudes/{id}/confirmar` · `POST /api/solicitudes/{id}/rechazar` | Body opcional: `mensaje` (hasta 500 caracteres). `UPDATE ... where estado = 'pendiente'` (guarda `resuelta_por`, `respuesta_staff`, `resuelto_en`); si afecta 0 filas → 404 si no es de su negocio, o 409 con quién lo resolvió. Después avisa al cliente: texto dentro de 24 h, plantilla `solicitud_actualizada` (`{{1}}` resultado, `{{2}}` día y hora, `{{3}}` mensaje) fuera de la ventana y solo con consentimiento. El pedido queda resuelto aunque el aviso falle; la respuesta trae `avisado` (`Panel/PedidosTurno.cs`) |
 | `GET /api/conversaciones` | Por contacto: último mensaje, si está derivada, si está dentro de 24 h |
 | `GET /api/conversaciones/{contactoId}` | Mensajes en orden |
 | `POST /api/conversaciones/{contactoId}/responder` | Texto; 422 si está fuera de la ventana de 24 h. Se guarda con `rol = 'persona'` |
