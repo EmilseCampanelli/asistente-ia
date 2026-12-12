@@ -134,6 +134,8 @@ Métodos: `EnviarTexto`, `EnviarPlantilla`, `EnviarBotones`, `DescargarMedia`, `
 - **`EnviarPlantilla` no envía plantillas de aviso a contactos dados de baja o sin consentimiento.** La regla vive acá, no en cada llamador. (Las alertas al staff no pasan por esta regla.)
 - `WhatsApp:Modo = simulado`: no llama a Meta; escribe el envío en el log y lo guarda en `mensajes` igual.
 
+Implementación (N-04): `Nucleo/WhatsApp/ClienteWhatsApp.cs` (con `OpcionesWhatsApp`, bind de la sección `WhatsApp`) y `FirmaWhatsApp.cs` (`Verificar(cuerpo, encabezado, appSecret)`: HMAC-SHA256 con comparación en tiempo constante). El cliente usa `HttpClient` tipado (base `https://graph.facebook.com/`, versión en `WhatsApp:VersionApi`, por defecto `v21.0`) y `TimeProvider`. En simulado el id del mensaje es `sim.<guid>`; el log no incluye contenido ni teléfono. Las reglas de ventana de 24 h y consentimiento dentro de `EnviarTexto`/`EnviarPlantilla` quedan para N-10; acá solo existe `DentroDeVentana24h`.
+
 ## Alertas al staff (`Nucleo/Alertas`)
 
 `AlertarStaff(negocio, texto, linkPanel)`: a cada staff con `recibe_alertas` y teléfono. Usa texto si está dentro de la ventana de 24 h y la plantilla `alerta_staff` si no.

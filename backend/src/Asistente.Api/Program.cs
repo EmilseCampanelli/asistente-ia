@@ -1,4 +1,5 @@
 using Asistente.Api.Datos;
+using Asistente.Api.Nucleo.WhatsApp;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +9,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(opciones =>
     opciones.UseNpgsql(builder.Configuration.GetConnectionString("Db")));
+
+builder.Services.Configure<OpcionesWhatsApp>(builder.Configuration.GetSection(OpcionesWhatsApp.Seccion));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddHttpClient<ClienteWhatsApp>(http => http.BaseAddress = new Uri("https://graph.facebook.com/"));
 
 var app = builder.Build();
 

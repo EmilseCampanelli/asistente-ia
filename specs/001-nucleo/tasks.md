@@ -8,7 +8,7 @@ Marcá `[x]` al terminar. Una tarea por commit. Responsable entre corchetes.
   *Hecho cuando:* `dotnet run` levanta la API y `dotnet test` corre.
 - [x] **N-03 [Dev]** `AppDbContext`, entidades y primera migración del modelo del núcleo. Datos de prueba: un club y un taller con un staff cada uno.
   *Hecho cuando:* la migración se aplica en Supabase y en el Postgres de las pruebas.
-- [ ] **N-04 [Dev]** `ClienteWhatsApp` con modo simulado y verificación de firma.
+- [x] **N-04 [Dev]** `ClienteWhatsApp` con modo simulado y verificación de firma.
   *Hecho cuando:* pruebas con firma válida e inválida pasan.
 - [ ] **N-05 [Dev]** Webhook: GET de verificación y POST que guarda, deduplica, encola y responde 200.
   *Hecho cuando:* el mismo pedido dos veces guarda un solo mensaje y responde en < 2 s (N5).
