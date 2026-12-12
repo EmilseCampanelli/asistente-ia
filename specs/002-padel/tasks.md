@@ -23,8 +23,9 @@ Requiere 001-nucleo hasta N-11. Las pantallas se hacen en 004-panel.
 - [x] **P-07 [Dev]** Tarea programada de vencimiento.
   *Hecho cuando:* caso 9 pasa.
   *Nota:* probado con reloj fijo y Postgres real (`PadelVencimientoTests`): vence solo `ofrecido` con `vence_en` pasado, es idempotente y el servicio arranca y se detiene rápido. Sin pendientes.
-- [ ] **P-08 [Dev]** Endpoints de jugadores y preferencias.
+- [x] **P-08 [Dev]** Endpoints de jugadores y preferencias.
   *Hecho cuando:* se listan y editan desde la API.
+  *Nota:* probado con `WebApplicationFactory` y Postgres real (`PadelJugadoresTests`). **Pendiente (004-panel A-02):** responden 401 hasta que A-02 registre su `INegocioActual`. Editar preferencias nunca cambia el consentimiento ni la baja (ver `plan.md`).
 - [ ] **P-09 [Emi]** Enviar a aprobación de Meta `turno_liberado`, `solicitud_actualizada` y `alerta_staff`.
   *Hecho cuando:* están aprobadas.
 - [ ] **P-10 [Emi + pareja]** Cargar el club piloto real y probar una semana con el staff usando el panel.

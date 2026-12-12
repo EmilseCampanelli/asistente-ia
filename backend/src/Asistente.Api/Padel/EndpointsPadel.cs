@@ -26,6 +26,14 @@ public static class EndpointsPadel
 
         grupo.MapPost("/{id:guid}/cancelar", (HttpContext http, INegocioActual actual, AppDbContext db, TurnosLiberados turnos, Guid id, CancellationToken ct) =>
             ConNegocio(http, actual, db, ct, n => turnos.Cancelar(n, id, ct)));
+
+        var jugadores = app.MapGroup("/api/padel/jugadores");
+
+        jugadores.MapGet("", (HttpContext http, INegocioActual actual, AppDbContext db, Jugadores servicio, CancellationToken ct) =>
+            ConNegocio(http, actual, db, ct, n => servicio.Listar(n, ct)));
+
+        jugadores.MapPut("/{id:guid}/preferencias", (HttpContext http, INegocioActual actual, AppDbContext db, Jugadores servicio, Guid id, EditarPreferencias pedido, CancellationToken ct) =>
+            ConNegocio(http, actual, db, ct, n => servicio.EditarPreferencias(n, id, pedido, ct)));
     }
 
     private static async Task<IResult> ConNegocio(HttpContext http, INegocioActual actual, AppDbContext db, CancellationToken ct, Func<Negocio, Task<IResult>> accion)

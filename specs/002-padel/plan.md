@@ -123,6 +123,8 @@ Si afectó 1 fila, lo tomó; si afectó 0, no.
 | `POST /api/padel/turnos-liberados/{id}/cancelar` | Pasa a `cancelado` |
 | `GET /api/padel/jugadores`, `PUT /api/padel/jugadores/{id}/preferencias` | Jugadores con sus preferencias y consentimiento |
 
+**Implementación (P-08):** `Padel/Jugadores.cs`, mismas reglas de acceso que los turnos liberados (`INegocioActual`; 401 sin login, 404 para un jugador de otro negocio). `GET` devuelve los contactos del negocio con `aceptaAvisos`, `aceptaAvisosEn`, `bajaEn`, `recibeAvisos` (acepta y sin baja) y `preferencias [{dia, desde, hasta}]` (`dia` 0 = domingo a 6 = sábado, horas `HH:mm`). `PUT .../preferencias` recibe `{ franjas: [{dia, desde, hasta}] }` (hasta 14, vacía las borra), valida igual que la tool de P-04 (día, horas, `desde < hasta`; 400 sin cambiar nada) y reemplaza todas las franjas en una sola grabación. **Consentimiento:** el endpoint no modifica `acepta_avisos` ni `baja_en`; el consentimiento solo lo da el jugador por WhatsApp. Un jugador sin consentimiento o de baja puede tener franjas guardadas, pero nunca es candidato. El log solo lleva la cantidad de franjas y el negocio.
+
 Los pedidos de turno, los contactos y la importación por CSV usan los endpoints comunes de 004-panel.
 
 ## Tareas programadas
