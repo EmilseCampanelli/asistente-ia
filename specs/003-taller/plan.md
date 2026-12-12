@@ -119,6 +119,13 @@ Implementado en `Taller/Vehiculos.cs` y `Taller/EndpointsTaller.cs` (usuario de 
 
 `Tareas/RecordatoriosService`: una vez por día a las 10:00 de Argentina. Vehículos con `ultimo_service + intervalo_meses <= hoy + dias_anticipacion_service`, sin recordatorio en los últimos `dias_entre_recordatorios`, de contactos con avisos aceptados → plantilla `recordatorio_service` y actualizar `ultimo_recordatorio_en`. Como `ultimo_recordatorio_en` se actualiza en cada envío, correrla dos veces no duplica avisos.
 
+Implementado en T-07 (`Tareas/RecordatoriosService.cs`, `BackgroundService` con `PeriodicTimer` y `TimeProvider`, como `VencerTurnosLiberados`):
+
+- Corre al arrancar y cada hora; en cada taller activo solo actúa entre las 10:00 y las 20:00 de su zona horaria (así una caída a las 10 no pierde el día y no avisa de noche). Se apaga con `Tareas__Recordatorios__Activa=false` (las pruebas con el host completo lo hacen desde `PostgresFixture`).
+- Candidatos: vehículos con `ultimo_service` cargado (sin service registrado no se avisa), cuyo contacto tiene `acepta_avisos` y no tiene baja, y `ultimo_recordatorio_en` nulo o anterior a `dias_entre_recordatorios`. En memoria se filtra `ultimo_service + intervalo_meses <= hoy + dias_anticipacion_service` (el intervalo es el del vehículo; el `intervalo_service_meses_default` solo se usa al crear el vehículo). Valores por defecto si falta o es inválida la config: 7 y 30.
+- `ultimo_recordatorio_en` se reserva con un UPDATE condicional antes de enviar (no hay tabla nueva); si el envío falla o no sale por falta de consentimiento, se libera y se reintenta en la próxima hora. Dos pasadas o dos instancias no duplican.
+- Plantilla `recordatorio_service` con 1 parámetro (`"Fiat Cronos (ABC123)"`) y el payload `service_turno:<vehiculo_id>` en el primer botón. **El segundo botón ("Ya lo hice", `service_hecho:<vehiculo_id>`) todavía no lleva payload**: `EnviarPlantilla` solo soporta uno; T-08 tiene que extenderlo (lista de payloads) y completar el envío.
+
 ## Mejora continua
 
 Cada dos semanas se revisan las correcciones del mecánico y se actualiza `docs/taller-fallas-comunes.md`.

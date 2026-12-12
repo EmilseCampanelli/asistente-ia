@@ -16,6 +16,8 @@ public class PostgresFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
+        // Los hosts completos de las pruebas no deben correr los recordatorios de service (T-07 los prueba aparte).
+        Environment.SetEnvironmentVariable("Tareas__Recordatorios__Activa", "false");
         await _contenedor.StartAsync();
         await using var db = CrearContexto();
         await db.Database.MigrateAsync();

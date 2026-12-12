@@ -19,8 +19,9 @@ Requiere 001-nucleo hasta N-11. Si pádel ya está hecho, reutilizar los pedidos
 - [ ] **T-06 [Dev]** Tool `crear_solicitud_turno` del taller (o la compartida).
   *Hecho cuando:* un diagnóstico termina en un pedido de turno que el staff ve en el panel.
   *Nota de avance:* **código hecho, sin marcar** porque falta ver con el modelo real que un diagnóstico termine en el pedido (juntar día, hora y motivo, confirmar, usar la tool, no decir "reservado") y la pantalla de pedidos es de 004. Probado en `TallerSolicitudesTests` (17 pruebas, con doble de `IChatClient`): diagnóstico y después pedido pendiente con alerta al staff, fecha pasada, fuera de horario del taller (sáb hasta 13, domingo cerrado), datos inválidos, patente de otro cliente. El pedido sale en `GET /api/solicitudes` (genérico del núcleo). Pendientes: (1) revisión a mano con el modelo real; (2) el mensaje de confirmación del panel dice "sin fecha" si el pedido no tiene hora (la hora es opcional en la tool); (3) el botón "Quiero turno" (T-08) debe usar esta misma tool.
-- [ ] **T-07 [Dev]** Tarea programada de recordatorios de service.
+- [x] **T-07 [Dev]** Tarea programada de recordatorios de service.
   *Hecho cuando:* con los datos de prueba, avisa solo a los vehículos que corresponde y no repite antes de 30 días.
+  *Nota:* probado en `TallerRecordatoriosTests` (5 pruebas, reloj fijo, fechas de prueba corridas 6 meses). Pendientes: (1) la plantilla `recordatorio_service` se envía con 1 parámetro (modelo y patente) y solo el payload del primer botón (`service_turno:<id>`); T-08 debe extender `EnviarPlantilla` para el segundo (`service_hecho:<id>`); hay que cargar la plantilla así al aprobarla (T-10); (2) vehículos sin `ultimo_service` no se avisan.
 - [ ] **T-08 [Dev]** Botones "Quiero turno" y "Ya lo hice".
   *Hecho cuando:* casos 1 y 2 pasan.
 - [ ] **T-09 [Dev]** Endpoints de diagnósticos y corrección del mecánico.

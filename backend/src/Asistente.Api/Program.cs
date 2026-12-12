@@ -46,6 +46,9 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origenPanel)
 builder.Services.AddScoped<DerivadorAHumano>();
 builder.Services.AddHostedService<ProcesadorMensajes>();
 builder.Services.AddHostedService<Asistente.Api.Tareas.VencerTurnosLiberados>();
+// Se puede apagar con Tareas__Recordatorios__Activa=false (las pruebas con el host completo lo apagan para no mandar avisos).
+if (!string.Equals(builder.Configuration["Tareas:Recordatorios:Activa"], "false", StringComparison.OrdinalIgnoreCase))
+    builder.Services.AddHostedService<Asistente.Api.Tareas.RecordatoriosService>();
 
 builder.Services.Configure<OpcionesWhatsApp>(builder.Configuration.GetSection(OpcionesWhatsApp.Seccion));
 builder.Services.AddSingleton(TimeProvider.System);
