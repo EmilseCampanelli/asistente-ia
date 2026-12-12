@@ -111,6 +111,8 @@ Si afectó 1 fila, lo tomó; si afectó 0, no.
 - Lo tomó → "¡Es tuyo! El club te confirma en un rato" + alerta al staff.
 - No lo tomó → "Uh, ya se ocupó" o "ya no está disponible", según el estado.
 
+**Implementación (P-06):** `BotonesPadel` (scoped, registrado como `IManejadorBotones` en `Program.cs`). Un payload que no empieza con `tomar:` o con un id inválido devuelve `false` (el router sigue su flujo). El `UPDATE` condicional es el del plan, con dos ajustes: también exige `negocio_id` (un id de otro negocio no se toma) y compara `vence_en` con el `TimeProvider` en vez de `now()` de la base, para poder probarlo con reloj fijo. Después lee el estado para elegir el texto: `tomado` por otro, "Uh, ya se ocupó. Te avisamos en la próxima."; cualquier otro caso (vencido, cancelado, sin oferta, inexistente), "Ese turno ya no está disponible. Te avisamos en la próxima."; si el que toca es el propio ganador (doble toque), se le repite "¡Es tuyo!" sin nueva alerta. La alerta al staff lleva el nombre del jugador (o "Un jugador"), cancha, día y hora, como en la spec; si falla, no deshace la toma. Los logs solo llevan número de turno y negocio.
+
 ## Endpoints para el panel (`Padel/EndpointsPadel.cs`)
 
 | Método y ruta | Hace |

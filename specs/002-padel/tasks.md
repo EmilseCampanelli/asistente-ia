@@ -17,8 +17,9 @@ Requiere 001-nucleo hasta N-11. Las pantallas se hacen en 004-panel.
 - [x] **P-05 [Dev]** Cálculo de candidatos y endpoints de turnos liberados (candidatos, crear y avisar, cancelar).
   *Hecho cuando:* casos 6 y 7 pasan por API; se respetan los topes por turno y por día.
   *Nota:* probado con `WebApplicationFactory` y Postgres real (`PadelTurnosLiberadosTests`), WhatsApp simulado. **Pendiente (004-panel A-02):** los endpoints responden 401 hasta que A-02 registre su `INegocioActual` (JWT + `staff.usuario_id`); `creado_por` queda vacío hasta entonces. **Pendiente (Emi, P-09):** la plantilla `turno_liberado` tiene que declarar un botón de respuesta rápida y 3 variables (cancha, día, hora).
-- [ ] **P-06 [Dev]** `UPDATE` condicional para tomar el turno y botón "Lo quiero".
+- [x] **P-06 [Dev]** `UPDATE` condicional para tomar el turno y botón "Lo quiero".
   *Hecho cuando:* prueba de integración con 10 intentos en paralelo deja un solo ganador (caso 8).
+  *Nota:* probado con Postgres real y 10 conexiones simultáneas, repetido en 5 rondas (`PadelBotonesTests`); incluye el caso 9 a nivel de botón (vencido por `vence_en`). **Pendiente (004-panel):** el link de la alerta apunta a `<Panel:Url>/turnos-liberados`; ajustar si la pantalla usa otra ruta. **Pendiente (P-07):** la tarea de vencimiento solo cambia el estado a `vencido`; el botón ya rechaza por `vence_en` sin esperarla.
 - [ ] **P-07 [Dev]** Tarea programada de vencimiento.
   *Hecho cuando:* caso 9 pasa.
 - [ ] **P-08 [Dev]** Endpoints de jugadores y preferencias.

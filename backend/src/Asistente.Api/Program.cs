@@ -26,6 +26,7 @@ builder.Services.AddScoped<Asistente.Api.Padel.ToolsPadel>();
 builder.Services.AddScoped<IVerticalIA, Asistente.Api.Padel.VerticalPadel>();
 builder.Services.AddScoped<IAlertasStaff, AlertasStaff>();
 builder.Services.AddScoped<Asistente.Api.Padel.TurnosLiberados>();
+builder.Services.AddScoped<IManejadorBotones, Asistente.Api.Padel.BotonesPadel>();
 // Hasta 004-panel A-02 no hay login: los endpoints del panel responden 401.
 builder.Services.AddScoped<Asistente.Api.Panel.INegocioActual, Asistente.Api.Panel.SinAutenticacion>();
 builder.Services.AddScoped<DerivadorAHumano>();
