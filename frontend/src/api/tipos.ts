@@ -119,3 +119,21 @@ export interface ResultadoImportacion {
   yaExistian: number
   rechazadas: { fila: number; motivo: string }[]
 }
+
+/** `GET /api/negocio`. `info` es el JSON que lee el asistente en cada respuesta. */
+export interface Negocio {
+  id: string
+  nombre: string
+  tipo: TipoNegocio
+  zonaHoraria: string
+  info: Record<string, unknown>
+}
+
+/** `GET /api/staff`. */
+export interface MiembroDelEquipo {
+  id: string
+  nombre: string
+  telefono: string
+  rol: Rol
+  recibeAlertas: boolean
+}

@@ -7,8 +7,18 @@ using System.Text;
 using System.Text.Json;
 using Asistente.Api.Datos;
 using Asistente.Api.Nucleo;
+using Asistente.Api.Nucleo.Alertas;
+using Asistente.Api.Nucleo.IA;
+using Asistente.Api.Nucleo.Router;
+using Asistente.Api.Nucleo.WhatsApp;
+using Asistente.Api.Padel;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Asistente.Tests;
@@ -199,6 +209,85 @@ public class PanelNegocioTests(PostgresFixture postgres) : IAsyncLifetime
 
         var taller = await Json(await http.SendAsync(Pedido(HttpMethod.Get, "/api/staff", Token(UsuarioTaller))));
         Assert.DoesNotContain(taller.EnumerateArray(), s => s.GetProperty("nombre").GetString() == "Segunda Persona");
+    }
+
+    private class ChatQueGuardaElPrompt : IChatClient
+    {
+        public List<string> Sistemas { get; } = [];
+
+        public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken ct = default)
+        {
+            Sistemas.Add(messages.First().Text);
+            return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, "ok")));
+        }
+
+        public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+        public object? GetService(Type serviceType, object? serviceKey = null) => null;
+        public void Dispose() { }
+    }
+
+    private class AlertasQueNoHacenNada : IAlertasStaff
+    {
+        public Task AlertarStaff(Negocio negocio, string texto, string linkPanel, CancellationToken ct) => Task.CompletedTask;
+    }
+
+    /// <summary>Procesa un mensaje como lo hace ProcesadorMensajes: scope nuevo y negocio leído de la base en ese momento.</summary>
+    private async Task<string> ResponderComoElProcesador(ChatQueGuardaElPrompt chat, string telefono)
+    {
+        await using var db = postgres.CrearContexto();
+        var reloj = TimeProvider.System;
+        var wa = new ClienteWhatsApp(db, new HttpClient(), Options.Create(new OpcionesWhatsApp { Modo = "simulado" }), reloj, NullLogger<ClienteWhatsApp>.Instance);
+        var alertas = new AlertasQueNoHacenNada();
+        var config = new ConfigurationBuilder().Build();
+        var derivador = new DerivadorAHumano(db, wa, alertas, config, reloj);
+        var ia = new ConversadorIA(db, wa, derivador, new ServiceCollection().AddSingleton<IChatClient>(chat).BuildServiceProvider(),
+            [new VerticalPadel(new ToolsPadel(db, alertas, config, reloj))],
+            Options.Create(new OpcionesIA { Proveedor = "anthropic", Modelo = "modelo-configurado" }), reloj, NullLogger<ConversadorIA>.Instance);
+
+        var mensaje = new Mensaje
+        {
+            NegocioId = AppDbContext.ClubId, Telefono = telefono, Rol = "cliente", WaMessageId = $"wamid.{Guid.NewGuid():N}", Tipo = "texto",
+            Contenido = JsonSerializer.Serialize(new { texto = "¿A qué hora abren?" }), CreadoEn = DateTime.UtcNow
+        };
+        db.Mensajes.Add(mensaje);
+        await db.SaveChangesAsync();
+
+        var cargado = await db.Mensajes.Include(m => m.Negocio).SingleAsync(m => m.Id == mensaje.Id);
+        var contacto = await db.Contactos.SingleAsync(c => c.NegocioId == AppDbContext.ClubId && c.Telefono == telefono);
+        await ia.Responder(cargado.Negocio!, contacto, cargado, CancellationToken.None);
+        return chat.Sistemas[^1];
+    }
+
+    // A-11: "un cambio de horario se refleja en la siguiente respuesta del asistente"
+    [Fact]
+    public async Task Un_cambio_de_horario_hecho_por_el_dueno_llega_a_la_siguiente_respuesta_y_a_las_validaciones_del_turno()
+    {
+        var telefono = "5491100077050";
+        var contacto = await NuevoContacto(AppDbContext.ClubId, telefono);
+        var chat = new ChatQueGuardaElPrompt();
+        Assert.Contains("08:00-24:00", await ResponderComoElProcesador(chat, telefono)); // antes del cambio
+
+        var http = Cliente();
+        var nueva = """{"direccion":"Calle Inventada 123","horario":{"lun-vie":"10:00-12:00","sab-dom":"10:00-12:00"},"duracion_turno_min":90,"canchas":["Cancha 1"]}""";
+        var r = await http.SendAsync(Pedido(HttpMethod.Put, "/api/negocio/info", Token(UsuarioClub), new StringContent(nueva, Encoding.UTF8, "application/json")));
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+
+        // La siguiente respuesta ya lleva el horario nuevo y no el viejo.
+        var prompt = await ResponderComoElProcesador(chat, telefono);
+        Assert.Contains("10:00-12:00", prompt);
+        Assert.DoesNotContain("08:00-24:00", prompt);
+
+        // Y crear_solicitud_turno valida contra el horario nuevo: a las 20:00 ya está cerrado.
+        await using var db = postgres.CrearContexto();
+        var alertas = new AlertasQueNoHacenNada();
+        var tools = new ToolsPadel(db, alertas, new ConfigurationBuilder().Build(), TimeProvider.System);
+        var negocio = await db.Negocios.AsNoTracking().SingleAsync(n => n.Id == AppDbContext.ClubId);
+        var lunes = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(14));
+        while (lunes.DayOfWeek != DayOfWeek.Monday) lunes = lunes.AddDays(1);
+        var resultado = await tools.CrearSolicitud(negocio, contacto, lunes.ToString("yyyy-MM-dd"), "20:00", 4, null, CancellationToken.None);
+        Assert.Contains("cerrado", resultado);
+        Assert.Contains("10:00-12:00", resultado);
     }
 
     // ---------- Contactos e importación CSV (A6) ----------

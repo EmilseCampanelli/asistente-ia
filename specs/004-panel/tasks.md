@@ -28,7 +28,8 @@ Las tareas de API (A-02 a A-05) requieren 001-nucleo hasta N-08. Las pantallas d
   *Hecho cuando:* criterios de A5 y A6 se cumplen desde el celular.
 - [ ] **A-10 [Dev]** Pantallas de taller: Vehículos y Diagnósticos.
   *Hecho cuando:* criterios de A7 y A8 se cumplen desde el celular.
-- [ ] **A-11 [Dev]** Pantalla Mi negocio.
+- [x] **A-11 [Dev]** Pantalla Mi negocio.
   *Hecho cuando:* un cambio de horario se refleja en la siguiente respuesta del asistente.
+  *Nota:* backend: `PanelNegocioTests.Un_cambio_de_horario_...` edita el horario por `PUT /api/negocio/info` y comprueba que la siguiente respuesta (negocio leído de la base como hace `ProcesadorMensajes`, IA doble) lleva el horario nuevo y que `crear_solicitud_turno` ya valida contra él. Frontend: `paginas/MiNegocio.tsx` e `infoNegocio.ts` con 12 pruebas (`MiNegocio.test.tsx`). `npm run build`, `npm test` (51), `npm run lint` y `dotnet test` pasan. **Pendiente (A-01/A-12, Emi):** probarla en un celular real con el login real. **Decisión tomada (a confirmar):** en taller no hay formato de `info` definido (003 solo lista dirección, horario, servicios, marcas), así que se editan dirección, horario y preguntas frecuentes, y el resto como "datos de texto" con nombre libre; si 003 define claves fijas, se ajusta.
 - [ ] **A-12 [Dev]** Despliegue del panel y prueba de todas las pantallas en un celular real.
   *Hecho cuando:* checklist de A10 cumplido.
