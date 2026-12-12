@@ -5,8 +5,9 @@ Requiere 001-nucleo hasta N-11. Las pantallas se hacen en 004-panel.
 - [x] **P-01 [Dev]** Entidades y migración de pádel; datos de prueba (club con info completa y 10 jugadores con preferencias).
   *Hecho cuando:* la migración se aplica y los datos cargan.
   *Nota:* probado con Testcontainers (migración `Padel`). **Pendiente (Emi):** aplicar la migración a Supabase cuando decida.
-- [ ] **P-02 [Dev]** Prompt de pádel y respuesta de consultas.
+- [x] **P-02 [Dev]** Prompt de pádel y respuesta de consultas.
   *Hecho cuando:* casos 1 y 2 de la spec pasan en modo simulado.
+  *Nota:* probado con el doble de `IChatClient` (`PadelConsultasTests`). **Pendiente (con API key):** revisar a mano con el modelo real los casos 1 y 2 (precio de "sábado a la noche" y que no invente el estacionamiento).
 - [ ] **P-03 [Dev]** Tool `crear_solicitud_turno` con validaciones y alerta al staff.
   *Hecho cuando:* casos 3, 4 y 5 pasan.
 - [ ] **P-04 [Dev]** Tool `guardar_preferencias_avisos` y oferta de avisos al final de la conversación (P4).

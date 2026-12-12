@@ -82,6 +82,8 @@ Si afectó 1 fila, lo tomó; si afectó 0, no.
 - Nunca digas "reservado": el club lo confirma.
 - Al final de la conversación, si el jugador no acepta avisos, ofrecelos una sola vez.
 
+**Implementación (P-02):** `Padel/PromptPadel.cs` trae el prompt y `VerticalPadel` (`IVerticalIA`, registrada en `Program.cs`). Por ahora el prompt solo cubre consultas y manda a derivar los pedidos de turno; las reglas de reserva y de avisos se agregan en P-03 y P-04, junto con sus tools, para no pedirle a la IA algo que todavía no puede hacer. `VerticalPadel.Tools` devuelve vacío hasta P-03.
+
 **Tools** (`Padel/ToolsPadel.cs`):
 
 | Tool | Hace |
