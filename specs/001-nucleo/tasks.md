@@ -27,5 +27,6 @@ Marcá `[x]` al terminar. Una tarea por commit. Responsable entre corchetes.
   *Hecho cuando:* se puede tener una conversación completa en modo simulado.
 - [ ] **N-12 [Dev]** Dockerfile y despliegue de la API (Railway, Render o Fly.io).
   *Hecho cuando:* `/salud` responde en la URL pública.
+  *Avance:* Dockerfile, `.dockerignore` y `render.yaml` listos y probados en local; pasos en `docs/despliegue.md`. Falta que Emi despliegue en Render y verifique `/salud`.
 - [ ] **N-13 [Emi]** Conectar el webhook real de Meta y probar con el número de prueba.
   *Hecho cuando:* un mensaje real desde tu celular recibe respuesta.

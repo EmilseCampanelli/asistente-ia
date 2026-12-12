@@ -1,0 +1,28 @@
+# Blueprint mínimo de Render para la API. Los secretos NO van acá: se cargan en el panel de Render.
+services:
+  - type: web
+    name: asistente-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: starter            # siempre encendido (el plan free se duerme y el webhook de Meta se perdería)
+    healthCheckPath: /salud
+    envVars:
+      - key: WhatsApp__Modo
+        value: simulado      # pasar a "real" recién en N-13
+      - key: IA__Proveedor
+        value: anthropic
+      - key: IA__Modelo
+        value: claude-haiku-4-5
+      - key: ConnectionStrings__Db
+        sync: false
+      - key: WhatsApp__Token
+        sync: false
+      - key: WhatsApp__AppSecret
+        sync: false
+      - key: WhatsApp__VerifyToken
+        sync: false
+      - key: IA__ApiKey
+        sync: false
+      - key: Panel__Url
+        sync: false
