@@ -36,13 +36,23 @@ export function crearClienteApi({ urlBase, obtenerToken, fetchFn }: OpcionesClie
       body: opciones.cuerpo === undefined ? undefined : JSON.stringify(opciones.cuerpo),
     })
 
-    if (!respuesta.ok) throw new ErrorApi(respuesta.status, mensajeDeError(respuesta.status))
+    if (!respuesta.ok) throw new ErrorApi(respuesta.status, await mensajeDeError(respuesta))
     if (respuesta.status === 204) return undefined as T
     return (await respuesta.json()) as T
   }
 }
 
-function mensajeDeError(estado: number): string {
+/** En 400, 409 y 422 la API explica el motivo en `error` (por ejemplo "Ya lo resolvió Ana"): se muestra tal cual. */
+async function mensajeDeError(respuesta: Response): Promise<string> {
+  const estado = respuesta.status
+  if (estado === 400 || estado === 409 || estado === 422) {
+    try {
+      const cuerpo = (await respuesta.json()) as { error?: unknown }
+      if (typeof cuerpo.error === 'string' && cuerpo.error) return cuerpo.error
+    } catch {
+      // sin cuerpo legible: se usa el mensaje genérico
+    }
+  }
   if (estado === 401) return 'Tu sesión venció. Volvé a entrar.'
   if (estado === 403) return 'Tu usuario no tiene acceso a ningún negocio.'
   if (estado === 404) return 'No se encontró lo que buscabas.'

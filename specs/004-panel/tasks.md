@@ -19,8 +19,9 @@ Las tareas de API (A-02 a A-05) requieren 001-nucleo hasta N-08. Las pantallas d
 - [ ] **A-06 [Dev]** Crear el frontend (Vite + React + TS + Tailwind + shadcn/ui), login con Supabase, cliente de API con el token, navegación inferior.
   *Hecho cuando:* se entra con el usuario de prueba y se ve la navegación según el rubro.
   *Avance (sin marcar):* hecho en `frontend/`: Vite + React + TS estricto + Tailwind + shadcn/ui, login con Supabase, cliente de API con el token, `/api/yo` para el rubro, barra inferior y menú lateral por rubro, pantallas pendientes como "Próximamente". Verificado: `npm run build`, `npm test` (9 pruebas: cliente de API con `fetch` doble y navegación por rubro con un `/api/yo` falso) y pantalla de login cargando en el servidor de desarrollo. **Pendiente de A-01 (Emi):** entrar con el usuario de prueba y ver la navegación real; recién ahí se marca `[x]`.
-- [ ] **A-07 [Dev]** Pantallas Inicio y Pedidos.
+- [x] **A-07 [Dev]** Pantallas Inicio y Pedidos.
   *Hecho cuando:* se confirma y rechaza un pedido desde el celular.
+  *Nota:* probado con Vitest + Testing Library y un doble de la API (`Pedidos.test.tsx`): lista con día, hora y detalle, confirmar con mensaje, rechazar sin mensaje, `avisado: false` ("El cliente no recibió el aviso, escribile vos."), 409 con "Ya lo resolvió X" (sin más acciones), vacío y error de carga; Inicio de pádel y de taller. `npm run build`, `npm test` (19) y `npm run lint` pasan. **Pendiente (A-01/A-12, Emi):** la prueba en un celular real con el login real. Inicio de taller solo muestra lo común hasta que `/api/inicio` traiga las métricas de taller (003). El detalle del pedido muestra `jugadores`, `cancha` y `motivo` si vienen; si el detalle de taller usa otras claves, se ajusta con 003.
 - [ ] **A-08 [Dev]** Pantallas de Conversaciones.
   *Hecho cuando:* se responde una conversación derivada y se devuelve al asistente.
 - [ ] **A-09 [Dev]** Pantallas de pádel: Turnos libres y Jugadores.

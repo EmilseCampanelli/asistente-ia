@@ -61,4 +61,5 @@ Consultas simples sobre las tablas existentes, sin tablas nuevas (`Panel/Inicio.
 
 - **API:** pruebas de integración de acceso (un usuario de un negocio no puede leer ni modificar otro), confirmar/rechazar con concurrencia, responder fuera de 24 h.
 - **Panel:** pruebas de componentes en las pantallas con acciones (Vitest + Testing Library) y una revisión manual en un celular real por pantalla.
-  - Ya hay Vitest + Testing Library en `frontend/` (`npm test`): cliente de API y navegación por rubro (A-06).
+  - Ya hay Vitest + Testing Library en `frontend/` (`npm test`): cliente de API y navegación por rubro (A-06); Inicio y Pedidos con un doble de la API (A-07).
+- **Pedidos en el panel (A-07):** `paginas/Inicio.tsx` y `paginas/Pedidos.tsx`, con `refetchInterval` de 30 s. Cada pedido tiene un campo de mensaje opcional y los botones Confirmar y Rechazar; el resultado queda arriba ("Pedido N confirmado") y, si `avisado` es false, "El cliente no recibió el aviso, escribile vos". El cliente de API usa el `error` del cuerpo en 400, 409 y 422 (así se ve "Ya lo resolvió X"); ante un 409 la tarjeta muestra ese mensaje y no ofrece más acciones hasta la próxima actualización.

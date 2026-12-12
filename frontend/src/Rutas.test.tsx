@@ -1,11 +1,15 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Yo } from '@/api/tipos'
 import { ProveedorSesion } from '@/auth/Sesion'
 import { BarraInferior } from '@/componentes/Navegacion'
 import { seccionesDelRubro } from '@/navegacion'
 import { Rutas } from './Rutas'
+
+// Inicio pide datos a la API: se responde con un doble.
+vi.mock('@/api/api', () => ({ pedir: vi.fn().mockResolvedValue(new Promise(() => {})) }))
 
 const yoDe = (tipo: 'padel' | 'taller'): Yo => ({
   usuario: { id: 'u1', nombre: 'Ana' },
@@ -45,11 +49,13 @@ describe('navegación según el rubro', () => {
 
   it('Más lista Jugadores o Diagnósticos, Mi negocio y Salir', () => {
     render(
-      <ProveedorSesion>
-        <MemoryRouter initialEntries={['/mas']}>
-          <Rutas yo={yoDe('taller')} />
-        </MemoryRouter>
-      </ProveedorSesion>,
+      <QueryClientProvider client={new QueryClient()}>
+        <ProveedorSesion>
+          <MemoryRouter initialEntries={['/mas']}>
+            <Rutas yo={yoDe('taller')} />
+          </MemoryRouter>
+        </ProveedorSesion>
+      </QueryClientProvider>,
     )
     expect(principal().getByRole('link', { name: 'Diagnósticos' })).toBeInTheDocument()
     expect(principal().getByRole('link', { name: 'Mi negocio' })).toBeInTheDocument()
@@ -59,11 +65,13 @@ describe('navegación según el rubro', () => {
 
   it('una ruta del otro rubro vuelve al inicio', () => {
     render(
-      <ProveedorSesion>
-        <MemoryRouter initialEntries={['/turnos-libres']}>
-          <Rutas yo={yoDe('taller')} />
-        </MemoryRouter>
-      </ProveedorSesion>,
+      <QueryClientProvider client={new QueryClient()}>
+        <ProveedorSesion>
+          <MemoryRouter initialEntries={['/turnos-libres']}>
+            <Rutas yo={yoDe('taller')} />
+          </MemoryRouter>
+        </ProveedorSesion>
+      </QueryClientProvider>,
     )
     expect(screen.getByRole('heading', { name: 'Inicio' })).toBeInTheDocument()
   })

@@ -2,12 +2,12 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import type { Yo } from '@/api/tipos'
 import { Estructura } from '@/componentes/Estructura'
 import { seccionesDelRubro } from '@/navegacion'
+import { Inicio } from '@/paginas/Inicio'
 import { Marcador } from '@/paginas/Marcador'
 import { Mas } from '@/paginas/Mas'
+import { Pedidos } from '@/paginas/Pedidos'
 
 const tareaDe: Record<string, string> = {
-  '/': 'A-07',
-  '/pedidos': 'A-07',
   '/conversaciones': 'A-08',
   '/turnos-libres': 'A-09',
   '/jugadores': 'A-09',
@@ -22,9 +22,13 @@ export function Rutas({ yo }: { yo: Yo }) {
   return (
     <Routes>
       <Route element={<Estructura yo={yo} />}>
-        {seccionesDelRubro(tipo).map((s) => (
-          <Route key={s.ruta} path={s.ruta} element={<Marcador titulo={s.titulo} tarea={tareaDe[s.ruta]} />} />
-        ))}
+        <Route path="/" element={<Inicio />} />
+        <Route path="/pedidos" element={<Pedidos />} />
+        {seccionesDelRubro(tipo)
+          .filter((s) => s.ruta !== '/' && s.ruta !== '/pedidos')
+          .map((s) => (
+            <Route key={s.ruta} path={s.ruta} element={<Marcador titulo={s.titulo} tarea={tareaDe[s.ruta]} />} />
+          ))}
         <Route path="/mas" element={<Mas tipo={tipo} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

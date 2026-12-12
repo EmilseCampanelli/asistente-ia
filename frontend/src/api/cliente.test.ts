@@ -38,6 +38,14 @@ describe('cliente de API', () => {
     expect((error as ErrorApi).estado).toBe(403)
   })
 
+  it('en un 409 usa el mensaje que explica la API (quién lo resolvió)', async () => {
+    const fetchFn = vi.fn().mockResolvedValue(respuesta(409, { error: 'El pedido ya no está pendiente. Ya lo resolvió Beto.' }))
+    const pedir = crearClienteApi({ urlBase: 'http://api.test', obtenerToken: async () => 't', fetchFn })
+
+    const error = await pedir('/api/x', { cuerpo: {} }).catch((e: unknown) => e)
+    expect(error).toMatchObject({ estado: 409, message: 'El pedido ya no está pendiente. Ya lo resolvió Beto.' })
+  })
+
   it('manda el cuerpo como JSON con POST', async () => {
     const fetchFn = vi.fn().mockResolvedValue(respuesta(200, {}))
     const pedir = crearClienteApi({ urlBase: 'http://api.test', obtenerToken: async () => 't', fetchFn })
