@@ -10,7 +10,7 @@ Marcá `[x]` al terminar. Una tarea por commit. Responsable entre corchetes.
   *Hecho cuando:* la migración se aplica en Supabase y en el Postgres de las pruebas.
 - [x] **N-04 [Dev]** `ClienteWhatsApp` con modo simulado y verificación de firma.
   *Hecho cuando:* pruebas con firma válida e inválida pasan.
-- [ ] **N-05 [Dev]** Webhook: GET de verificación y POST que guarda, deduplica, encola y responde 200.
+- [x] **N-05 [Dev]** Webhook: GET de verificación y POST que guarda, deduplica, encola y responde 200.
   *Hecho cuando:* el mismo pedido dos veces guarda un solo mensaje y responde en < 2 s (N5).
 - [ ] **N-06 [Dev]** `ProcesadorMensajes` con cola, orden por teléfono y reprocesamiento al arrancar.
   *Hecho cuando:* prueba de integración: un mensaje sin procesar se procesa al reiniciar (N5).

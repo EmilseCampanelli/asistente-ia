@@ -102,6 +102,8 @@ La base solo la usa la API. RLS activado en todas las tablas sin políticas, par
   4. Insertar en `mensajes` (`on conflict (wa_message_id) do nothing`). Si no se insertó → duplicado → 200.
   5. Escribir el id en la cola (`Channel<Guid>`) y responder 200.
 
+Implementación (N-05): `Nucleo/Webhook/WebhookWhatsApp.cs` (`MapWebhookWhatsApp`) y `Nucleo/ColaMensajes.cs` (singleton que envuelve el `Channel<Guid>`; el worker de N-06 lee de `Lector`). La inserción usa SQL `insert ... on conflict (wa_message_id) do nothing` y mira las filas afectadas. Tipos guardados: `texto`, `imagen`, `boton` (botón de respuesta o de plantilla) y `otro` (audio y demás, solo con el tipo original). El `DbContext` se registra leyendo la connection string desde `IConfiguration` del proveedor de servicios, para poder reemplazarla en las pruebas. El log no incluye contenido ni teléfonos.
+
 ## Worker (`Nucleo/ProcesadorMensajes : BackgroundService`)
 
 - Al arrancar, encola los mensajes de cliente con `procesado_en` nulo de las últimas 24 h.
