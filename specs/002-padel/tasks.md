@@ -14,8 +14,9 @@ Requiere 001-nucleo hasta N-11. Las pantallas se hacen en 004-panel.
 - [x] **P-04 [Dev]** Tool `guardar_preferencias_avisos` y oferta de avisos al final de la conversación (P4).
   *Hecho cuando:* un jugador acepta, queda con consentimiento y preferencias, y no se le vuelve a ofrecer.
   *Nota:* probado con el doble de `IChatClient` (`PadelAvisosTests`). **Pendiente (con API key):** revisar a mano que el modelo ofrezca los avisos una sola vez, al final, y no antes de que el jugador acepte. **Pendiente (decisión de Emi):** un "no" no se guarda (no hay campo para eso), así que en otra conversación se le puede volver a ofrecer; ver `plan.md`.
-- [ ] **P-05 [Dev]** Cálculo de candidatos y endpoints de turnos liberados (candidatos, crear y avisar, cancelar).
+- [x] **P-05 [Dev]** Cálculo de candidatos y endpoints de turnos liberados (candidatos, crear y avisar, cancelar).
   *Hecho cuando:* casos 6 y 7 pasan por API; se respetan los topes por turno y por día.
+  *Nota:* probado con `WebApplicationFactory` y Postgres real (`PadelTurnosLiberadosTests`), WhatsApp simulado. **Pendiente (004-panel A-02):** los endpoints responden 401 hasta que A-02 registre su `INegocioActual` (JWT + `staff.usuario_id`); `creado_por` queda vacío hasta entonces. **Pendiente (Emi, P-09):** la plantilla `turno_liberado` tiene que declarar un botón de respuesta rápida y 3 variables (cancha, día, hora).
 - [ ] **P-06 [Dev]** `UPDATE` condicional para tomar el turno y botón "Lo quiero".
   *Hecho cuando:* prueba de integración con 10 intentos en paralelo deja un solo ganador (caso 8).
 - [ ] **P-07 [Dev]** Tarea programada de vencimiento.

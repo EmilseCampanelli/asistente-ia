@@ -96,6 +96,14 @@ Si afectó 1 fila, lo tomó; si afectó 0, no.
 | `guardar_preferencias_avisos(acepta, franjas[])` | Guarda consentimiento con fecha y reemplaza las preferencias del contacto |
 | `derivar_a_humano(resumen)` | Del núcleo |
 
+**Implementación (P-05):** `Padel/TurnosLiberados.cs` (lógica) y `Padel/EndpointsPadel.cs` (rutas de turnos liberados; los de jugadores van en P-08). Reglas:
+
+- *Candidatos:* preferencia del mismo día de la semana con `hora_desde <= hora < hora_hasta` (la hora de fin no incluye), consentimiento y sin baja, y menos de `max_avisos_por_dia_por_jugador` ofertas enviadas hoy (día de la zona del negocio). Al azar. `candidatos` devuelve el total y `seEnviarian` aplica el tope `max_avisos_por_turno`.
+- *Crear y avisar:* valida fecha futura, hora `HH:mm` y cancha del club; `vence_en = inicio - vence_min_antes` (si ya pasó, 400); sin candidatos, 409 y no crea nada. Crea el turno `ofrecido` y las ofertas, y después envía `turno_liberado` (variables: cancha, día, hora; botón de respuesta rápida con payload `tomar:<id>`). A quien no se le pudo enviar se le borra la oferta; si no se envió a nadie, el turno queda `cancelado` (409). Solo `EnviarPlantilla`: respeta consentimiento y baja.
+- *Cancelar:* solo `borrador` u `ofrecido`; si no, 409. No se avisa a los jugadores ya ofertados (no está en la spec). El estado `borrador` no se usa en el flujo normal: "cancelar antes de avisar" es no tocar "Avisar" después de ver los candidatos.
+- *Cambio en el núcleo:* `ClienteWhatsApp.EnviarPlantilla` recibe `payloadBoton` opcional para el botón de respuesta rápida.
+- *Acceso:* el negocio sale de `INegocioActual` (`Panel/NegocioActual.cs`). Hasta 004-panel A-02 está registrada `SinAutenticacion` (401 siempre); A-02 la reemplaza por la que lee el JWT. Un id de otro negocio devuelve 404.
+
 ## Botón "Lo quiero" (sin IA)
 
 `Padel/BotonesPadel.cs` implementa `IManejadorBotones`. Payload `tomar:<turno_id>`:

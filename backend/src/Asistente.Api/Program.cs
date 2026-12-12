@@ -25,6 +25,9 @@ builder.Services.AddScoped<IConversadorIA, ConversadorIA>();
 builder.Services.AddScoped<Asistente.Api.Padel.ToolsPadel>();
 builder.Services.AddScoped<IVerticalIA, Asistente.Api.Padel.VerticalPadel>();
 builder.Services.AddScoped<IAlertasStaff, AlertasStaff>();
+builder.Services.AddScoped<Asistente.Api.Padel.TurnosLiberados>();
+// Hasta 004-panel A-02 no hay login: los endpoints del panel responden 401.
+builder.Services.AddScoped<Asistente.Api.Panel.INegocioActual, Asistente.Api.Panel.SinAutenticacion>();
 builder.Services.AddScoped<DerivadorAHumano>();
 builder.Services.AddHostedService<ProcesadorMensajes>();
 
@@ -37,6 +40,7 @@ var app = builder.Build();
 app.MapGet("/salud", () => Results.Ok(new { estado = "ok" }));
 
 app.MapWebhookWhatsApp();
+Asistente.Api.Padel.EndpointsPadel.MapEndpointsPadel(app);
 
 app.Run();
 
