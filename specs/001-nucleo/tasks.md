@@ -6,7 +6,7 @@ Marcá `[x]` al terminar. Una tarea por commit. Responsable entre corchetes.
   *Hecho cuando:* hay connection string de Postgres, token de WhatsApp de prueba y secretos locales cargados (fuera del repo).
 - [x] **N-02 [Dev]** Crear la solución .NET (API + pruebas) con la estructura de carpetas de `docs/arquitectura.md`, configuración por variables de entorno y `GET /salud`.
   *Hecho cuando:* `dotnet run` levanta la API y `dotnet test` corre.
-- [ ] **N-03 [Dev]** `AppDbContext`, entidades y primera migración del modelo del núcleo. Datos de prueba: un club y un taller con un staff cada uno.
+- [x] **N-03 [Dev]** `AppDbContext`, entidades y primera migración del modelo del núcleo. Datos de prueba: un club y un taller con un staff cada uno.
   *Hecho cuando:* la migración se aplica en Supabase y en el Postgres de las pruebas.
 - [ ] **N-04 [Dev]** `ClienteWhatsApp` con modo simulado y verificación de firma.
   *Hecho cuando:* pruebas con firma válida e inválida pasan.

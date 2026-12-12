@@ -1,0 +1,113 @@
+using System.Text.RegularExpressions;
+using Asistente.Api.Nucleo;
+using Microsoft.EntityFrameworkCore;
+
+namespace Asistente.Api.Datos;
+
+public class AppDbContext(DbContextOptions<AppDbContext> opciones) : DbContext(opciones)
+{
+    public DbSet<Negocio> Negocios => Set<Negocio>();
+    public DbSet<Staff> Staff => Set<Staff>();
+    public DbSet<Contacto> Contactos => Set<Contacto>();
+    public DbSet<Mensaje> Mensajes => Set<Mensaje>();
+    public DbSet<Solicitud> Solicitudes => Set<Solicitud>();
+    public DbSet<UsoIa> UsoIa => Set<UsoIa>();
+
+    // Datos de prueba (inventados): un club y un taller con un staff cada uno.
+    public static readonly Guid ClubId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+    public static readonly Guid TallerId = Guid.Parse("22222222-2222-2222-2222-222222222222");
+    private static readonly DateTime FechaSemilla = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    protected override void OnModelCreating(ModelBuilder mb)
+    {
+        mb.Entity<Negocio>(e =>
+        {
+            e.ToTable("negocios", t => t.HasCheckConstraint("ck_negocios_tipo", "tipo in ('padel', 'taller')"));
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(x => x.ZonaHoraria).HasDefaultValue("America/Argentina/Buenos_Aires");
+            e.Property(x => x.Info).HasColumnType("jsonb").HasDefaultValueSql("'{}'::jsonb");
+            e.Property(x => x.Config).HasColumnType("jsonb").HasDefaultValueSql("'{}'::jsonb");
+            e.Property(x => x.Activo).HasDefaultValue(true);
+            e.Property(x => x.CreadoEn).HasDefaultValueSql("now()");
+            e.HasIndex(x => x.WaPhoneNumberId).IsUnique();
+
+            e.HasData(
+                new Negocio { Id = ClubId, Nombre = "Club de Prueba", Tipo = "padel", WaPhoneNumberId = "100000000000001", CreadoEn = FechaSemilla },
+                new Negocio { Id = TallerId, Nombre = "Taller de Prueba", Tipo = "taller", WaPhoneNumberId = "100000000000002", CreadoEn = FechaSemilla });
+        });
+
+        mb.Entity<Staff>(e =>
+        {
+            e.ToTable("staff", t => t.HasCheckConstraint("ck_staff_rol", "rol in ('dueno', 'staff')"));
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(x => x.Rol).HasDefaultValue("staff");
+            e.Property(x => x.RecibeAlertas).HasDefaultValue(true);
+            e.HasIndex(x => x.UsuarioId).IsUnique();
+            e.HasIndex(x => new { x.NegocioId, x.Telefono }).IsUnique();
+            e.HasOne(x => x.Negocio).WithMany(n => n.Staff).HasForeignKey(x => x.NegocioId).OnDelete(DeleteBehavior.Cascade);
+
+            e.HasData(
+                new Staff { Id = Guid.Parse("11111111-1111-1111-1111-aaaaaaaaaaaa"), NegocioId = ClubId, Nombre = "Staff Club Prueba", Telefono = "5491100000001", Rol = "dueno", RecibeAlertas = true },
+                new Staff { Id = Guid.Parse("22222222-2222-2222-2222-aaaaaaaaaaaa"), NegocioId = TallerId, Nombre = "Staff Taller Prueba", Telefono = "5491100000002", Rol = "dueno", RecibeAlertas = true });
+        });
+
+        mb.Entity<Contacto>(e =>
+        {
+            e.ToTable("contactos");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(x => x.AceptaAvisos).HasDefaultValue(false);
+            e.Property(x => x.CreadoEn).HasDefaultValueSql("now()");
+            e.HasIndex(x => new { x.NegocioId, x.Telefono }).IsUnique();
+            e.HasOne(x => x.Negocio).WithMany().HasForeignKey(x => x.NegocioId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<Mensaje>(e =>
+        {
+            e.ToTable("mensajes", t => t.HasCheckConstraint("ck_mensajes_rol", "rol in ('cliente', 'staff', 'bot', 'persona')"));
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(x => x.Contenido).HasColumnType("jsonb");
+            e.Property(x => x.CreadoEn).HasDefaultValueSql("now()");
+            e.HasIndex(x => x.WaMessageId).IsUnique();
+            e.HasIndex(x => new { x.NegocioId, x.Telefono, x.CreadoEn }, "mensajes_conversacion")
+                .IsDescending(false, false, true);
+            e.HasIndex(x => x.CreadoEn, "mensajes_pendientes")
+                .HasFilter("procesado_en is null and rol = 'cliente'");
+            e.HasOne(x => x.Negocio).WithMany().HasForeignKey(x => x.NegocioId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<Solicitud>(e =>
+        {
+            e.ToTable("solicitudes", t => t.HasCheckConstraint("ck_solicitudes_estado", "estado in ('pendiente', 'confirmada', 'rechazada', 'cancelada')"));
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(x => x.Numero).UseIdentityAlwaysColumn();
+            e.Property(x => x.Detalle).HasColumnType("jsonb").HasDefaultValueSql("'{}'::jsonb");
+            e.Property(x => x.Estado).HasDefaultValue("pendiente");
+            e.Property(x => x.CreadoEn).HasDefaultValueSql("now()");
+            e.HasOne(x => x.Negocio).WithMany().HasForeignKey(x => x.NegocioId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Contacto).WithMany().HasForeignKey(x => x.ContactoId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Staff>().WithMany().HasForeignKey(x => x.ResueltaPor);
+        });
+
+        mb.Entity<UsoIa>(e =>
+        {
+            e.ToTable("uso_ia");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(x => x.CreadoEn).HasDefaultValueSql("now()");
+            e.HasOne(x => x.Negocio).WithMany().HasForeignKey(x => x.NegocioId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Columnas en snake_case, como en el SQL del plan (WaPhoneNumberId -> wa_phone_number_id).
+        foreach (var entidad in mb.Model.GetEntityTypes())
+            foreach (var propiedad in entidad.GetProperties())
+                propiedad.SetColumnName(ASnakeCase(propiedad.Name));
+    }
+
+    private static string ASnakeCase(string nombre) =>
+        Regex.Replace(nombre, "(?<=[a-z0-9])([A-Z])", "_$1").ToLowerInvariant();
+}

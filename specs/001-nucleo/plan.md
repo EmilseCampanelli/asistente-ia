@@ -88,6 +88,8 @@ create table uso_ia (
 );
 ```
 
+Implementación (N-03): entidades en `Nucleo/Entidades.cs`, `AppDbContext` y migraciones en `Datos/` (`Datos/Migraciones`). Columnas en snake_case, las columnas `jsonb` son `string` en las entidades. La migración `ModeloNucleo` también activa RLS y siembra con `HasData` un club y un taller de prueba con un staff cada uno (datos inventados).
+
 La base solo la usa la API. RLS activado en todas las tablas sin políticas, para que nadie más pueda leerla con las claves públicas de Supabase.
 
 ## Webhook (`Nucleo/Webhook`)
