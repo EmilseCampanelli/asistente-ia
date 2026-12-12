@@ -4,7 +4,7 @@ Marcá `[x]` al terminar. Una tarea por commit. Responsable entre corchetes.
 
 - [ ] **N-01 [Emi]** Crear proyecto en Supabase y app de WhatsApp en Meta (número de prueba). Iniciar la verificación del negocio en Meta.
   *Hecho cuando:* hay connection string de Postgres, token de WhatsApp de prueba y secretos locales cargados (fuera del repo).
-- [ ] **N-02 [Dev]** Crear la solución .NET (API + pruebas) con la estructura de carpetas de `docs/arquitectura.md`, configuración por variables de entorno y `GET /salud`.
+- [x] **N-02 [Dev]** Crear la solución .NET (API + pruebas) con la estructura de carpetas de `docs/arquitectura.md`, configuración por variables de entorno y `GET /salud`.
   *Hecho cuando:* `dotnet run` levanta la API y `dotnet test` corre.
 - [ ] **N-03 [Dev]** `AppDbContext`, entidades y primera migración del modelo del núcleo. Datos de prueba: un club y un taller con un staff cada uno.
   *Hecho cuando:* la migración se aplica en Supabase y en el Postgres de las pruebas.
