@@ -24,7 +24,7 @@ Las tareas de API (A-02 a A-05) requieren 001-nucleo hasta N-08. Las pantallas d
   *Nota:* probado con Vitest + Testing Library y un doble de la API (`Pedidos.test.tsx`): lista con día, hora y detalle, confirmar con mensaje, rechazar sin mensaje, `avisado: false` ("El cliente no recibió el aviso, escribile vos."), 409 con "Ya lo resolvió X" (sin más acciones), vacío y error de carga; Inicio de pádel y de taller. `npm run build`, `npm test` (19) y `npm run lint` pasan. **Pendiente (A-01/A-12, Emi):** la prueba en un celular real con el login real. Inicio de taller solo muestra lo común hasta que `/api/inicio` traiga las métricas de taller (003). El detalle del pedido muestra `jugadores`, `cancha` y `motivo` si vienen; si el detalle de taller usa otras claves, se ajusta con 003.
 - [x] **A-08 [Dev]** Pantallas de Conversaciones.
   *Hecho cuando:* se responde una conversación derivada y se devuelve al asistente.
-- [ ] **A-09 [Dev]** Pantallas de pádel: Turnos libres y Jugadores.
+- [x] **A-09 [Dev]** Pantallas de pádel: Turnos libres y Jugadores. *(Pendiente: importar jugadores desde CSV (A6), prueba en celular real en A-12 y login real con A-01.)*
   *Hecho cuando:* criterios de A5 y A6 se cumplen desde el celular.
 - [ ] **A-10 [Dev]** Pantallas de taller: Vehículos y Diagnósticos.
   *Hecho cuando:* criterios de A7 y A8 se cumplen desde el celular.

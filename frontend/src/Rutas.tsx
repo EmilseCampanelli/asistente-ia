@@ -6,12 +6,12 @@ import { Conversacion } from '@/paginas/Conversacion'
 import { Conversaciones } from '@/paginas/Conversaciones'
 import { Inicio } from '@/paginas/Inicio'
 import { Marcador } from '@/paginas/Marcador'
+import { Jugadores } from '@/paginas/Jugadores'
 import { Mas } from '@/paginas/Mas'
 import { Pedidos } from '@/paginas/Pedidos'
+import { TurnosLibres } from '@/paginas/TurnosLibres'
 
 const tareaDe: Record<string, string> = {
-  '/turnos-libres': 'A-09',
-  '/jugadores': 'A-09',
   '/vehiculos': 'A-10',
   '/diagnosticos': 'A-10',
   '/mi-negocio': 'A-11',
@@ -27,8 +27,10 @@ export function Rutas({ yo }: { yo: Yo }) {
         <Route path="/pedidos" element={<Pedidos />} />
         <Route path="/conversaciones" element={<Conversaciones />} />
         <Route path="/conversaciones/:contactoId" element={<Conversacion />} />
+        {tipo === 'padel' && <Route path="/turnos-libres" element={<TurnosLibres />} />}
+        {tipo === 'padel' && <Route path="/jugadores" element={<Jugadores />} />}
         {seccionesDelRubro(tipo)
-          .filter((s) => s.ruta !== '/' && s.ruta !== '/pedidos' && s.ruta !== '/conversaciones')
+          .filter((s) => !['/', '/pedidos', '/conversaciones', '/turnos-libres', '/jugadores'].includes(s.ruta))
           .map((s) => (
             <Route key={s.ruta} path={s.ruta} element={<Marcador titulo={s.titulo} tarea={tareaDe[s.ruta]} />} />
           ))}

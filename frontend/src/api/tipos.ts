@@ -64,3 +64,52 @@ export interface ConversacionDetalle {
   dentroDeVentana24h: boolean
   mensajes: { id: string; rol: RolMensaje; tipo: string; texto: string | null; creadoEn: string }[]
 }
+
+export type EstadoTurnoLiberado = 'borrador' | 'ofrecido' | 'tomado' | 'vencido' | 'cancelado'
+
+/** `GET /api/padel/turnos-liberados`. `fecha` es AAAA-MM-DD y `hora` HH:mm:ss; `tomadoPor` es el nombre (o teléfono) de quien lo tomó. */
+export interface TurnoLiberado {
+  id: string
+  numero: number
+  cancha: string
+  fecha: string
+  hora: string
+  estado: EstadoTurnoLiberado
+  venceEn: string
+  tomadoPor: string | null
+  ofertas: number
+}
+
+/** `POST /api/padel/turnos-liberados/candidatos`: no crea nada. */
+export interface Candidatos {
+  candidatos: number
+  seEnviarian: number
+  tope: number
+}
+
+/** `POST /api/padel/turnos-liberados`. */
+export interface TurnoCreado {
+  id: string
+  numero: number
+  estado: EstadoTurnoLiberado
+  enviados: number
+}
+
+/** Día 0 = domingo a 6 = sábado; horas HH:mm. */
+export interface FranjaPreferencia {
+  dia: number
+  desde: string
+  hasta: string
+}
+
+/** `GET /api/padel/jugadores`. El consentimiento (`aceptaAvisos`, `bajaEn`) solo se muestra: lo da el jugador por WhatsApp. */
+export interface Jugador {
+  id: string
+  nombre: string | null
+  telefono: string
+  aceptaAvisos: boolean
+  aceptaAvisosEn: string | null
+  bajaEn: string | null
+  recibeAvisos: boolean
+  preferencias: FranjaPreferencia[]
+}
