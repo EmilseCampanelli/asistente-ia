@@ -1,6 +1,7 @@
 using Asistente.Api.Datos;
 using Asistente.Api.Nucleo;
 using Asistente.Api.Padel;
+using Asistente.Api.Taller;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -29,9 +30,10 @@ public class ModeloDatosTests(PostgresFixture postgres)
             "select count(*) from pg_tables where schemaname = 'public' and tablename = any(@t) and rowsecurity",
             conexion);
         cmd.Parameters.AddWithValue("t", new[] { "negocios", "staff", "contactos", "mensajes", "solicitudes", "uso_ia",
-            "padel_preferencias", "padel_turnos_liberados", "padel_ofertas" });
+            "padel_preferencias", "padel_turnos_liberados", "padel_ofertas",
+            "taller_vehiculos", "taller_ordenes", "taller_diagnosticos" });
 
-        Assert.Equal(9L, await cmd.ExecuteScalarAsync());
+        Assert.Equal(12L, await cmd.ExecuteScalarAsync());
     }
 
     [Fact]
@@ -160,6 +162,103 @@ public class ModeloDatosTests(PostgresFixture postgres)
         });
 
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+    }
+
+    [Fact]
+    public async Task Taller_de_prueba_tiene_info_y_config()
+    {
+        await using var db = postgres.CrearContexto();
+        var taller = await db.Negocios.AsNoTracking().SingleAsync(n => n.Id == AppDbContext.TallerId);
+
+        using var info = System.Text.Json.JsonDocument.Parse(taller.Info);
+        foreach (var campo in new[] { "direccion", "horario", "servicios", "no_hacemos", "marcas" })
+            Assert.True(info.RootElement.TryGetProperty(campo, out _), $"falta {campo} en info");
+
+        using var config = System.Text.Json.JsonDocument.Parse(taller.Config);
+        Assert.Equal(7, config.RootElement.GetProperty("dias_anticipacion_service").GetInt32());
+        Assert.Equal(30, config.RootElement.GetProperty("dias_entre_recordatorios").GetInt32());
+        Assert.Equal(6, config.RootElement.GetProperty("intervalo_service_meses_default").GetInt32());
+    }
+
+    [Fact]
+    public async Task Hay_10_clientes_y_15_vehiculos_de_prueba_con_distintos_services()
+    {
+        await using var db = postgres.CrearContexto();
+        var clientes = await db.Contactos.AsNoTracking().Where(c => c.NegocioId == AppDbContext.TallerId).ToListAsync();
+        var vehiculos = await db.Vehiculos.AsNoTracking().Where(v => v.NegocioId == AppDbContext.TallerId).ToListAsync();
+
+        Assert.Equal(10, clientes.Count);
+        Assert.All(clientes, c => Assert.True(c.AceptaAvisos));
+        Assert.Equal(15, vehiculos.Count);
+        Assert.All(vehiculos, v => Assert.Contains(clientes, c => c.Id == v.ContactoId));
+        Assert.Equal(15, vehiculos.Select(v => v.Patente).Distinct().Count());
+        Assert.All(vehiculos, v => Assert.Equal(v.Patente, v.Patente.ToUpperInvariant().Replace(" ", "")));
+        Assert.True(vehiculos.Select(v => v.UltimoService).Distinct().Count() >= 10);
+        Assert.Contains(vehiculos, v => v.UltimoService is null);
+    }
+
+    [Fact]
+    public async Task Vehiculo_con_patente_repetida_en_el_mismo_negocio_se_rechaza()
+    {
+        await using var db = postgres.CrearContexto();
+        db.Vehiculos.Add(new Vehiculo
+        {
+            NegocioId = AppDbContext.TallerId, ContactoId = DatosPruebaTaller.IdCliente(1), Patente = "ABC123"
+        });
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+    }
+
+    [Fact]
+    public async Task Orden_toma_valores_por_defecto_y_solo_admite_una_abierta_por_vehiculo()
+    {
+        await using var db = postgres.CrearContexto();
+        var vehiculoId = DatosPruebaTaller.IdVehiculo(2);
+        var o1 = new Orden { NegocioId = AppDbContext.TallerId, VehiculoId = vehiculoId };
+        db.Ordenes.Add(o1);
+        await db.SaveChangesAsync();
+        Assert.Equal("recibido", o1.Estado);
+        Assert.True(o1.Abierta);
+
+        await using var db2 = postgres.CrearContexto();
+        db2.Ordenes.Add(new Orden { NegocioId = AppDbContext.TallerId, VehiculoId = vehiculoId });
+        await Assert.ThrowsAsync<DbUpdateException>(() => db2.SaveChangesAsync());
+
+        // Cerrada la primera, se puede abrir otra.
+        o1.Abierta = false;
+        await db.SaveChangesAsync();
+        await using var db3 = postgres.CrearContexto();
+        db3.Ordenes.Add(new Orden { NegocioId = AppDbContext.TallerId, VehiculoId = vehiculoId });
+        await db3.SaveChangesAsync();
+    }
+
+    [Fact]
+    public async Task Orden_con_estado_invalido_se_rechaza()
+    {
+        await using var db = postgres.CrearContexto();
+        db.Ordenes.Add(new Orden { NegocioId = AppDbContext.TallerId, VehiculoId = DatosPruebaTaller.IdVehiculo(3), Estado = "inventado" });
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+    }
+
+    [Fact]
+    public async Task Diagnostico_se_guarda_y_con_urgencia_invalida_se_rechaza()
+    {
+        await using var db = postgres.CrearContexto();
+        Diagnostico Nuevo(string urgencia) => new()
+        {
+            NegocioId = AppDbContext.TallerId, ContactoId = DatosPruebaTaller.IdCliente(1),
+            Sintomas = "Ruido al frenar", CausasPosibles = """["pastillas gastadas"]""",
+            Urgencia = urgencia, Resumen = "Prueba"
+        };
+        var bueno = Nuevo("media");
+        db.Diagnosticos.Add(bueno);
+        await db.SaveChangesAsync();
+        Assert.Null(bueno.CorreccionMecanico);
+
+        await using var db2 = postgres.CrearContexto();
+        db2.Diagnosticos.Add(Nuevo("urgentisima"));
+        await Assert.ThrowsAsync<DbUpdateException>(() => db2.SaveChangesAsync());
     }
 
     [Fact]

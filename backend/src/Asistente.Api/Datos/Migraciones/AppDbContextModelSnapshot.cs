@@ -178,6 +178,106 @@ namespace Asistente.Api.Datos.Migraciones
                             NegocioId = new Guid("11111111-1111-1111-1111-111111111111"),
                             Nombre = "Jugador Diez",
                             Telefono = "5491100010010"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-bbbb-000000000001"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Nombre = "Cliente 01",
+                            Telefono = "5491100020001"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-bbbb-000000000002"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Nombre = "Cliente 02",
+                            Telefono = "5491100020002"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-bbbb-000000000003"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Nombre = "Cliente 03",
+                            Telefono = "5491100020003"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-bbbb-000000000004"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Nombre = "Cliente 04",
+                            Telefono = "5491100020004"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-bbbb-000000000005"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Nombre = "Cliente 05",
+                            Telefono = "5491100020005"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-bbbb-000000000006"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Nombre = "Cliente 06",
+                            Telefono = "5491100020006"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-bbbb-000000000007"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Nombre = "Cliente 07",
+                            Telefono = "5491100020007"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-bbbb-000000000008"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Nombre = "Cliente 08",
+                            Telefono = "5491100020008"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-bbbb-000000000009"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Nombre = "Cliente 09",
+                            Telefono = "5491100020009"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-bbbb-000000000010"),
+                            AceptaAvisos = true,
+                            AceptaAvisosEn = new DateTime(2026, 1, 2, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Nombre = "Cliente 10",
+                            Telefono = "5491100020010"
                         });
                 });
 
@@ -331,9 +431,9 @@ namespace Asistente.Api.Datos.Migraciones
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
                             Activo = true,
-                            Config = "{}",
+                            Config = "{\"dias_anticipacion_service\":7,\"dias_entre_recordatorios\":30,\"intervalo_service_meses_default\":6}",
                             CreadoEn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Info = "{}",
+                            Info = "{\"direccion\":\"Calle Falsa 123\",\"horario\":{\"lun-vie\":\"08:00-18:00\",\"sab\":\"08:00-13:00\"},\"servicios\":[\"Service y cambio de aceite\",\"Frenos\",\"Tren delantero\",\"Alineación y balanceo\",\"Diagnóstico con scanner\"],\"no_hacemos\":[\"Chapa y pintura\",\"Tapizados\"],\"marcas\":[\"Fiat\",\"Ford\",\"Volkswagen\",\"Chevrolet\",\"Renault\",\"Peugeot\"]}",
                             Nombre = "Taller de Prueba",
                             Tipo = "taller",
                             WaPhoneNumberId = "100000000000002",
@@ -799,6 +899,387 @@ namespace Asistente.Api.Datos.Migraciones
                         });
                 });
 
+            modelBuilder.Entity("Asistente.Api.Taller.Diagnostico", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("CausasPosibles")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("causas_posibles");
+
+                    b.Property<Guid>("ContactoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contacto_id");
+
+                    b.Property<string>("CorreccionMecanico")
+                        .HasColumnType("text")
+                        .HasColumnName("correccion_mecanico");
+
+                    b.Property<DateTime>("CreadoEn")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("creado_en")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid>("NegocioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("negocio_id");
+
+                    b.Property<string>("Resumen")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("resumen");
+
+                    b.Property<string>("Sintomas")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("sintomas");
+
+                    b.Property<string>("Urgencia")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("urgencia");
+
+                    b.Property<Guid?>("VehiculoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehiculo_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContactoId");
+
+                    b.HasIndex("VehiculoId");
+
+                    b.HasIndex("NegocioId", "CreadoEn");
+
+                    b.ToTable("taller_diagnosticos", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_taller_diagnosticos_urgencia", "urgencia in ('alta', 'media', 'baja')");
+                        });
+                });
+
+            modelBuilder.Entity("Asistente.Api.Taller.Orden", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<bool>("Abierta")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("abierta");
+
+                    b.Property<DateTime>("ActualizadoEn")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("actualizado_en")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<DateTime?>("AvisadoEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("avisado_en");
+
+                    b.Property<DateTime>("CreadoEn")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("creado_en")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("recibido")
+                        .HasColumnName("estado");
+
+                    b.Property<Guid>("NegocioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("negocio_id");
+
+                    b.Property<Guid>("VehiculoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehiculo_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
+
+                    b.HasIndex("VehiculoId")
+                        .IsUnique()
+                        .HasDatabaseName("una_orden_abierta")
+                        .HasFilter("abierta");
+
+                    b.ToTable("taller_ordenes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_taller_ordenes_estado", "estado in ('recibido', 'en_diagnostico', 'esperando_repuesto', 'en_reparacion', 'listo', 'entregado')");
+                        });
+                });
+
+            modelBuilder.Entity("Asistente.Api.Taller.Vehiculo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<short?>("Anio")
+                        .HasColumnType("smallint")
+                        .HasColumnName("anio");
+
+                    b.Property<Guid>("ContactoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contacto_id");
+
+                    b.Property<short>("IntervaloMeses")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
+                        .HasDefaultValue((short)6)
+                        .HasColumnName("intervalo_meses");
+
+                    b.Property<int?>("Km")
+                        .HasColumnType("integer")
+                        .HasColumnName("km");
+
+                    b.Property<string>("Marca")
+                        .HasColumnType("text")
+                        .HasColumnName("marca");
+
+                    b.Property<string>("Modelo")
+                        .HasColumnType("text")
+                        .HasColumnName("modelo");
+
+                    b.Property<Guid>("NegocioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("negocio_id");
+
+                    b.Property<string>("Patente")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("patente");
+
+                    b.Property<DateTime?>("UltimoRecordatorioEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ultimo_recordatorio_en");
+
+                    b.Property<DateOnly?>("UltimoService")
+                        .HasColumnType("date")
+                        .HasColumnName("ultimo_service");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContactoId");
+
+                    b.HasIndex("NegocioId", "Patente")
+                        .IsUnique();
+
+                    b.ToTable("taller_vehiculos", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000001"),
+                            Anio = (short)2020,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000001"),
+                            IntervaloMeses = (short)6,
+                            Km = 62000,
+                            Marca = "Fiat",
+                            Modelo = "Cronos",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC123",
+                            UltimoService = new DateOnly(2026, 5, 10)
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000002"),
+                            Anio = (short)2015,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000002"),
+                            IntervaloMeses = (short)6,
+                            Km = 118000,
+                            Marca = "Ford",
+                            Modelo = "Fiesta",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC124",
+                            UltimoService = new DateOnly(2026, 6, 20)
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000003"),
+                            Anio = (short)2017,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000003"),
+                            IntervaloMeses = (short)6,
+                            Km = 95000,
+                            Marca = "Volkswagen",
+                            Modelo = "Gol Trend",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC125",
+                            UltimoService = new DateOnly(2025, 11, 5)
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000004"),
+                            Anio = (short)2021,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000004"),
+                            IntervaloMeses = (short)6,
+                            Km = 41000,
+                            Marca = "Chevrolet",
+                            Modelo = "Onix",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC126",
+                            UltimoService = new DateOnly(2026, 11, 15)
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000005"),
+                            Anio = (short)2018,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000005"),
+                            IntervaloMeses = (short)6,
+                            Km = 87000,
+                            Marca = "Renault",
+                            Modelo = "Sandero",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC127",
+                            UltimoService = new DateOnly(2026, 6, 15)
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000006"),
+                            Anio = (short)2022,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000006"),
+                            IntervaloMeses = (short)6,
+                            Km = 28000,
+                            Marca = "Peugeot",
+                            Modelo = "208",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC128",
+                            UltimoService = new DateOnly(2026, 10, 1)
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000007"),
+                            Anio = (short)2012,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000007"),
+                            IntervaloMeses = (short)6,
+                            Km = 150000,
+                            Marca = "Fiat",
+                            Modelo = "Palio",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC129"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000008"),
+                            Anio = (short)2019,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000008"),
+                            IntervaloMeses = (short)12,
+                            Km = 99000,
+                            Marca = "Ford",
+                            Modelo = "Ranger",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC130",
+                            UltimoService = new DateOnly(2026, 4, 1)
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000009"),
+                            Anio = (short)2021,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000009"),
+                            IntervaloMeses = (short)12,
+                            Km = 70000,
+                            Marca = "Volkswagen",
+                            Modelo = "Amarok",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC131",
+                            UltimoService = new DateOnly(2026, 12, 1)
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000010"),
+                            Anio = (short)2016,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000010"),
+                            IntervaloMeses = (short)6,
+                            Km = 132000,
+                            Marca = "Chevrolet",
+                            Modelo = "Cruze",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC132",
+                            UltimoService = new DateOnly(2026, 6, 12)
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000011"),
+                            Anio = (short)2014,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000001"),
+                            IntervaloMeses = (short)6,
+                            Km = 140000,
+                            Marca = "Renault",
+                            Modelo = "Kangoo",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC133",
+                            UltimoService = new DateOnly(2026, 1, 20)
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000012"),
+                            Anio = (short)2019,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000003"),
+                            IntervaloMeses = (short)6,
+                            Km = 83000,
+                            Marca = "Peugeot",
+                            Modelo = "Partner",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC134",
+                            UltimoService = new DateOnly(2026, 7, 8)
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000013"),
+                            Anio = (short)2022,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000005"),
+                            IntervaloMeses = (short)12,
+                            Km = 35000,
+                            Marca = "Fiat",
+                            Modelo = "Toro",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC135",
+                            UltimoService = new DateOnly(2026, 12, 10)
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000014"),
+                            Anio = (short)2013,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000007"),
+                            IntervaloMeses = (short)6,
+                            Km = 160000,
+                            Marca = "Ford",
+                            Modelo = "Focus",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC136",
+                            UltimoService = new DateOnly(2026, 3, 3)
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-cccc-000000000015"),
+                            Anio = (short)2023,
+                            ContactoId = new Guid("22222222-2222-2222-bbbb-000000000010"),
+                            IntervaloMeses = (short)6,
+                            Km = 12000,
+                            Marca = "Volkswagen",
+                            Modelo = "Polo",
+                            NegocioId = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Patente = "ABC137",
+                            UltimoService = new DateOnly(2026, 9, 25)
+                        });
+                });
+
             modelBuilder.Entity("Asistente.Api.Nucleo.Contacto", b =>
                 {
                     b.HasOne("Asistente.Api.Nucleo.Negocio", "Negocio")
@@ -915,6 +1396,69 @@ namespace Asistente.Api.Datos.Migraciones
                     b.Navigation("Negocio");
 
                     b.Navigation("Tomador");
+                });
+
+            modelBuilder.Entity("Asistente.Api.Taller.Diagnostico", b =>
+                {
+                    b.HasOne("Asistente.Api.Nucleo.Contacto", "Contacto")
+                        .WithMany()
+                        .HasForeignKey("ContactoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Asistente.Api.Nucleo.Negocio", "Negocio")
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Asistente.Api.Taller.Vehiculo", "Vehiculo")
+                        .WithMany()
+                        .HasForeignKey("VehiculoId");
+
+                    b.Navigation("Contacto");
+
+                    b.Navigation("Negocio");
+
+                    b.Navigation("Vehiculo");
+                });
+
+            modelBuilder.Entity("Asistente.Api.Taller.Orden", b =>
+                {
+                    b.HasOne("Asistente.Api.Nucleo.Negocio", "Negocio")
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Asistente.Api.Taller.Vehiculo", "Vehiculo")
+                        .WithMany()
+                        .HasForeignKey("VehiculoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Negocio");
+
+                    b.Navigation("Vehiculo");
+                });
+
+            modelBuilder.Entity("Asistente.Api.Taller.Vehiculo", b =>
+                {
+                    b.HasOne("Asistente.Api.Nucleo.Contacto", "Contacto")
+                        .WithMany()
+                        .HasForeignKey("ContactoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Asistente.Api.Nucleo.Negocio", "Negocio")
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Contacto");
+
+                    b.Navigation("Negocio");
                 });
 
             modelBuilder.Entity("Asistente.Api.Nucleo.Negocio", b =>

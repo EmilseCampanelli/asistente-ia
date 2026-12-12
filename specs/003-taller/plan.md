@@ -58,6 +58,8 @@ create table taller_diagnosticos (
 );
 ```
 
+Implementado en `Taller/EntidadesTaller.cs` (`Vehiculo`, `Orden`, `Diagnostico`), con RLS activado y sin políticas. Datos de prueba inventados en `Taller/DatosPruebaTaller.cs`: 10 clientes (`54911000200NN`) y 15 vehículos (patentes `ABC123` a `ABC137`) sobre el "Taller de Prueba", con services vencidos, por vencer, al día y uno sin registrar.
+
 Los pedidos de turno usan `solicitudes` del núcleo con `detalle = {"motivo": "service" | "diagnostico", "vehiculo_id": ...}`.
 
 ## Conversación con el cliente (IA)

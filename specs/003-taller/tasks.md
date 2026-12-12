@@ -2,8 +2,9 @@
 
 Requiere 001-nucleo hasta N-11. Si pádel ya está hecho, reutilizar los pedidos de turno. Las pantallas se hacen en 004-panel.
 
-- [ ] **T-01 [Dev]** Entidades y migración de taller; datos de prueba (10 clientes, 15 vehículos con distintas fechas de service).
+- [x] **T-01 [Dev]** Entidades y migración de taller; datos de prueba (10 clientes, 15 vehículos con distintas fechas de service).
   *Hecho cuando:* la migración se aplica y los datos cargan.
+  *Nota:* probado con Testcontainers (migración `Taller`). Pendiente: aplicarla a Supabase (lo decide Emi).
 - [ ] **T-02 [Pareja + Emi]** Primera versión de `docs/taller-fallas-comunes.md` con al menos 15 síntomas.
   *Hecho cuando:* está revisado por tu pareja.
 - [ ] **T-03 [Dev]** Endpoints de vehículos y cambio de estado con aviso al cliente.
