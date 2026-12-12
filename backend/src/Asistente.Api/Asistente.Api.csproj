@@ -18,4 +18,12 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.*" />
   </ItemGroup>
 
+  <!-- Fichas de fallas comunes (las escribe quien conoce el oficio): se copian junto a la API y el prompt de taller las lee.
+       Condición Exists: el build de Docker (contexto backend/) no ve docs/; ver nota de T-05 en tasks.md. -->
+  <ItemGroup>
+    <Content Include="..\..\..\docs\taller-fallas-comunes.md" Link="Taller\taller-fallas-comunes.md"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+             Condition="Exists('..\..\..\docs\taller-fallas-comunes.md')" />
+  </ItemGroup>
+
 </Project>

@@ -159,9 +159,42 @@ public class ConversadorIA(
         recientes.Reverse();
         if (recientes.All(m => m.Id != actual.Id)) recientes.Add(actual);
 
-        return recientes
-            .Select(m => new ChatMessage(m.Rol == "cliente" ? ChatRole.User : ChatRole.Assistant, Describir(m)))
-            .ToList();
+        var historial = new List<ChatMessage>();
+        foreach (var m in recientes)
+        {
+            var rol = m.Rol == "cliente" ? ChatRole.User : ChatRole.Assistant;
+            var imagen = m.Id == actual.Id && m.Tipo == "imagen" ? await DescargarImagen(m, ct) : null;
+            // Solo la foto del mensaje que se está respondiendo viaja a la IA; las anteriores quedan como texto.
+            historial.Add(imagen is null
+                ? new ChatMessage(rol, Describir(m))
+                : new ChatMessage(rol, [new TextContent(Describir(m)), imagen]));
+        }
+        return historial;
+    }
+
+    private const int MaxBytesImagen = 5 * 1024 * 1024;
+    private static readonly string[] MimesImagen = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+    /// <summary>
+    /// Baja la foto del cliente para pasársela a la IA. Si no se puede (media vencida, tipo no soportado, muy grande,
+    /// modo simulado), devuelve <c>null</c> y la IA solo ve el aviso de que mandó una imagen. Los logs no llevan el contenido.
+    /// </summary>
+    private async Task<DataContent?> DescargarImagen(Mensaje m, CancellationToken ct)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(m.Contenido);
+            if (!doc.RootElement.TryGetProperty("media_id", out var id) || id.GetString() is not { Length: > 0 } mediaId) return null;
+            var media = await whatsApp.DescargarMedia(mediaId, ct);
+            var mime = media.TipoMime.Split(';')[0].Trim().ToLowerInvariant();
+            if (media.Contenido.Length == 0 || media.Contenido.Length > MaxBytesImagen || !MimesImagen.Contains(mime)) return null;
+            return new DataContent(media.Contenido, mime);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning("No se pudo bajar la imagen de un mensaje del negocio {NegocioId}: {Error}", m.NegocioId, ex.GetType().Name);
+            return null;
+        }
     }
 
     /// <summary>Texto que ve la IA de un mensaje guardado. Las imágenes y otros tipos se indican, no se interpretan.</summary>

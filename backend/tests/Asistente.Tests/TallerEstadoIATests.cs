@@ -104,7 +104,7 @@ public class TallerEstadoIATests(PostgresFixture postgres) : IAsyncLifetime
         var servicios = new ServiceCollection().AddSingleton(chat).BuildServiceProvider();
         var config = new ConfigurationBuilder().Build();
         var derivador = new DerivadorAHumano(db, wa, new AlertasNulas(), config, Reloj);
-        var tools = new ToolsTaller(db);
+        var tools = new ToolsTaller(db, new AlertasNulas(), config, Reloj);
         var ia = new ConversadorIA(db, wa, derivador, servicios, [new VerticalTaller(tools)],
             Options.Create(new OpcionesIA { Proveedor = "anthropic", Modelo = "modelo-configurado" }), Reloj, NullLogger<ConversadorIA>.Instance);
         return (ia, tools);
@@ -136,8 +136,7 @@ public class TallerEstadoIATests(PostgresFixture postgres) : IAsyncLifetime
         var vertical = new VerticalTaller(Armar(new ChatFalso(_ => Texto("ok"))).Tools);
 
         Assert.Equal("taller", vertical.TipoNegocio);
-        var tool = Assert.Single(vertical.Tools(taller, contacto));
-        Assert.Equal("consultar_estado_vehiculo", tool.Name);
+        var tool = vertical.Tools(taller, contacto).Single(t => t.Name == "consultar_estado_vehiculo");
         var propiedades = tool.JsonSchema.GetProperty("properties");
         Assert.Empty(propiedades.EnumerateObject());
     }
@@ -200,7 +199,7 @@ public class TallerEstadoIATests(PostgresFixture postgres) : IAsyncLifetime
         await db.SaveChangesAsync();
         try
         {
-            var r = await new ToolsTaller(db).ConsultarEstado(AppDbContext.TallerId, nuevo.Id, CancellationToken.None);
+            var r = await new ToolsTaller(db, new AlertasNulas(), new ConfigurationBuilder().Build(), Reloj).ConsultarEstado(AppDbContext.TallerId, nuevo.Id, CancellationToken.None);
 
             Assert.Contains("No hay vehículos cargados", r);
             Assert.DoesNotContain("ABC1", r);
