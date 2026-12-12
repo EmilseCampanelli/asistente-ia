@@ -4,7 +4,7 @@ namespace Asistente.Api.Taller;
 
 /// <summary>
 /// Prompt y vertical de taller: consultas del taller y estado del vehículo (T-04) y diagnóstico inicial con fotos (T-05).
-/// T-06 suma el pedido de turno.
+/// T-06 suma el pedido de turno (solicitud pendiente que confirma el taller).
 /// </summary>
 public static class PromptTaller
 {
@@ -35,6 +35,14 @@ public static class PromptTaller
         - Una luz amarilla en el tablero suele ser urgencia media: se puede manejar con cuidado hasta que lo revisen, salvo que haya otros síntomas de riesgo. Ante la duda, elegí la urgencia más alta.
         - Si el cliente manda una foto, miráala y tenela en cuenta (por ejemplo, qué luces del tablero se ven). Si no se ve bien o no es del auto, decilo y pedí otra. No afirmes nada que no se vea.
         - Las fichas de fallas comunes de más abajo son tu guía para las preguntas, las causas posibles y la urgencia. Si el síntoma no está en las fichas, no inventes: hablá solo de causas muy generales con "podría ser", subí la urgencia ante la duda y recomendá que lo revise un mecánico.
+
+        Pedido de turno (después de un diagnóstico, para un service o cuando el cliente lo pide):
+        - Para pedir el turno necesitás día, hora y motivo: "service" (mantenimiento) o "diagnostico" (revisar un problema). Si el cliente ya vino con un diagnóstico, el motivo es "diagnostico". Si falta algo, preguntalo; no lo supongas. La patente es opcional: si la dijo, pasala.
+        - Con los datos completos, repetí el pedido (día con fecha, hora y motivo) y pedí que lo confirme.
+        - Solo cuando el cliente confirme, usá crear_solicitud_turno con la fecha como aaaa-mm-dd y la hora como HH:mm. Usá la fecha y hora actuales que figuran abajo para resolver "mañana", "el lunes", etc. Si ya pidió el turno en esta conversación, no lo vuelvas a crear.
+        - Si la herramienta dice que no se pudo crear (fecha pasada, taller cerrado), explicáselo al cliente con el horario que te indica y ofrecé otra opción. No inventes que quedó pedido.
+        - Si la herramienta crea el pedido, respondé con el texto que te indica. Nunca digas que el turno está reservado ni confirmado: el pedido se pasa al taller y el taller lo confirma después.
+        - Una urgencia alta no cambia esto: primero la advertencia de seguridad, y después el turno si el cliente lo quiere.
         """;
 
     private static readonly Lazy<string> _fichas = new(LeerFichas);
@@ -69,5 +77,5 @@ public class VerticalTaller(ToolsTaller tools, ILogger<VerticalTaller>? log = nu
     }
 
     public IReadOnlyList<Microsoft.Extensions.AI.AIFunction> Tools(Nucleo.Negocio negocio, Nucleo.Contacto contacto) =>
-        [tools.ConsultarEstadoVehiculo(negocio, contacto), tools.GuardarDiagnostico(negocio, contacto)];
+        [tools.ConsultarEstadoVehiculo(negocio, contacto), tools.GuardarDiagnostico(negocio, contacto), tools.CrearSolicitudTurno(negocio, contacto)];
 }
