@@ -375,4 +375,104 @@ public class TallerVehiculosTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.BadRequest, (await http.SendAsync(Pedido(HttpMethod.Post, $"/api/taller/vehiculos/{vehiculo.Id}/service", Token(UsuarioTaller), new { fecha = "2999-01-01" }))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await http.SendAsync(Pedido(HttpMethod.Post, $"/api/taller/vehiculos/{ajeno.Id}/service", Token(UsuarioTaller), new { km = 1 }))).StatusCode);
     }
+
+    private static StringContent Csv(string texto) => new(texto, System.Text.Encoding.UTF8, "text/csv");
+
+    private async Task<JsonElement> Importar(string csv, Guid usuario)
+    {
+        var pedido = new HttpRequestMessage(HttpMethod.Post, "/api/taller/vehiculos/importar") { Content = Csv(csv) };
+        pedido.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token(usuario));
+        var r = await Cliente().SendAsync(pedido);
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        return await r.Content.ReadFromJsonAsync<JsonElement>();
+    }
+
+    private async Task Registrar(params string[] telefonos)
+    {
+        await using var db = postgres.CrearContexto();
+        _contactos.AddRange(await db.Contactos.Where(c => c.NegocioId == AppDbContext.TallerId && telefonos.Contains(c.Telefono)).Select(c => c.Id).ToListAsync());
+        _telefonos.AddRange(telefonos);
+    }
+
+    [Fact]
+    public async Task Importar_crea_vehiculos_y_clientes_sin_consentimiento_e_informa_las_rechazadas_sin_datos_personales()
+    {
+        var csv = "patente;telefono;nombre;marca;modelo;anio;km;ultimo_service\n" +
+                  "IM 001-AA;+54 9 11 0004-0001;Cliente Inventado Uno;Fiat;Cronos;2021;45000;2026-03-15\n" +
+                  "IM002AA;5491100040001;;Ford;Ka;;;15/02/2026\n" +          // mismo cliente, sin nombre: reutiliza el contacto
+                  "XX;5491100040002;Sin Patente;;;;;\n" +                    // patente inválida
+                  "IM003AA;123;Sin Telefono;;;;;\n" +                        // teléfono inválido
+                  "IM004AA;5491100040003;Anio Malo;;;1800;;\n" +
+                  "IM005AA;5491100040003;Fecha Mala;;;;;2026-13-40\n" +
+                  "IM001AA;5491100040004;Repetida;;;;;\n";                   // patente repetida en el archivo
+
+        var r = await Importar(csv, UsuarioTaller);
+        await Registrar("5491100040001", "5491100040002", "5491100040003", "5491100040004");
+
+        Assert.Equal(2, r.GetProperty("creados").GetInt32());
+        Assert.Equal(0, r.GetProperty("yaExistian").GetInt32());
+        var rechazadas = r.GetProperty("rechazadas").EnumerateArray().ToList();
+        Assert.Equal([4, 5, 6, 7, 8], rechazadas.Select(x => x.GetProperty("fila").GetInt32()));
+        var respuesta = r.GetRawText();
+        Assert.DoesNotContain("5491100040", respuesta);
+        Assert.DoesNotContain("Inventado", respuesta);
+        Assert.DoesNotContain("Anio Malo", respuesta);
+
+        await using var db = postgres.CrearContexto();
+        var contacto = await db.Contactos.AsNoTracking().SingleAsync(c => c.NegocioId == AppDbContext.TallerId && c.Telefono == "5491100040001");
+        Assert.False(contacto.AceptaAvisos);
+        Assert.Null(contacto.AceptaAvisosEn);
+        Assert.Equal("Cliente Inventado Uno", contacto.Nombre);
+        var vehiculos = await db.Vehiculos.AsNoTracking().Where(v => v.ContactoId == contacto.Id).OrderBy(v => v.Patente).ToListAsync();
+        Assert.Equal(["IM001AA", "IM002AA"], vehiculos.Select(v => v.Patente));
+        Assert.Equal((short)2021, vehiculos[0].Anio);
+        Assert.Equal(45000, vehiculos[0].Km);
+        Assert.Equal(new DateOnly(2026, 3, 15), vehiculos[0].UltimoService);
+        Assert.Equal(new DateOnly(2026, 2, 15), vehiculos[1].UltimoService);
+        Assert.False(await db.Contactos.AnyAsync(c => c.NegocioId == AppDbContext.TallerId && c.Telefono == "5491100040003"));
+    }
+
+    [Fact]
+    public async Task Importar_no_toca_vehiculos_ni_clientes_que_ya_existen_y_no_da_consentimiento()
+    {
+        var (contacto, vehiculo) = await Escenario(ventana: false, aceptaAvisos: false);
+        var csv = $"patente,telefono,nombre,marca,km\n{vehiculo.Patente},{contacto.Telefono},Otro Nombre,Renault,1\nIM010AA,{contacto.Telefono},Otro Nombre,Peugeot,2000\n";
+
+        var r = await Importar(csv, UsuarioTaller);
+
+        Assert.Equal(1, r.GetProperty("creados").GetInt32());
+        Assert.Equal(1, r.GetProperty("yaExistian").GetInt32());
+        Assert.Empty(r.GetProperty("rechazadas").EnumerateArray());
+        await using var db = postgres.CrearContexto();
+        var igual = await db.Vehiculos.AsNoTracking().SingleAsync(v => v.Id == vehiculo.Id);
+        Assert.Equal("Fiat", igual.Marca);
+        Assert.Equal(50000, igual.Km);
+        var cliente = await db.Contactos.AsNoTracking().SingleAsync(c => c.Id == contacto.Id);
+        Assert.False(cliente.AceptaAvisos);
+        Assert.NotEqual("Otro Nombre", cliente.Nombre);
+        var nuevo = await db.Vehiculos.AsNoTracking().SingleAsync(v => v.Patente == "IM010AA" && v.NegocioId == AppDbContext.TallerId);
+        Assert.Equal(contacto.Id, nuevo.ContactoId);
+    }
+
+    [Fact]
+    public async Task Importar_valida_el_archivo_y_el_acceso()
+    {
+        var http = Cliente();
+        HttpRequestMessage Pide(string? token, string csv)
+        {
+            var p = new HttpRequestMessage(HttpMethod.Post, "/api/taller/vehiculos/importar") { Content = Csv(csv) };
+            if (token is not null) p.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            return p;
+        }
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.SendAsync(Pide(null, "patente,telefono\n"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await http.SendAsync(Pide(Token(UsuarioClub), "patente,telefono\n"))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await http.SendAsync(Pide(Token(UsuarioTaller), ""))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await http.SendAsync(Pide(Token(UsuarioTaller), "telefono,nombre\n5491100040009,Ana"))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await http.SendAsync(Pide(Token(UsuarioTaller), "patente,nombre\nIM020AA,Ana"))).StatusCode);
+        var muchas = "patente,telefono\n" + string.Concat(Enumerable.Repeat("IM030AA,5491100040010\n", 1001));
+        Assert.Equal(HttpStatusCode.BadRequest, (await http.SendAsync(Pide(Token(UsuarioTaller), muchas))).StatusCode);
+        var grande = "patente,telefono\n" + new string('x', 513 * 1024);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await http.SendAsync(Pide(Token(UsuarioTaller), grande))).StatusCode);
+    }
 }

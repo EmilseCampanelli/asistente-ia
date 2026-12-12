@@ -119,7 +119,7 @@ Implementado en `Taller/Vehiculos.cs` y `Taller/EndpointsTaller.cs` (usuario de 
 - Aviso: dentro de 24 h, texto; fuera, plantilla `estado_vehiculo` con 2 parámetros (`"Fiat Cronos (ABC123)"` y el estado en palabras, por ejemplo "está listo para retirar"), solo si el cliente aceptó avisos. Si el aviso falla, el estado queda cambiado y la respuesta trae `avisado: false`.
 - `POST /api/taller/vehiculos` recibe patente y teléfono (obligatorios), nombre, marca, modelo, anio, km, ultimoService e intervaloMeses (por defecto, el de `config`). El cliente nuevo se crea con `acepta_avisos = false`.
 - `POST .../service` recibe `{ fecha?, km? }` (por defecto hoy, hora de Argentina; el km solo cambia si se manda).
-- La importación de vehículos por CSV (spec 004 A7) no está en este plan; se resuelve con A-10.
+- La importación de vehículos por CSV (spec 004 A7) se resolvió en A-10: `POST /api/taller/vehiculos/importar` (columnas y reglas en el plan de 004).
 
 Diagnósticos (T-09, `Taller/Diagnosticos.cs`, mismo 403 y 404 entre negocios):
 

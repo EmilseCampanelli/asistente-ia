@@ -108,7 +108,7 @@ public class ContactosPanel(AppDbContext db, ILogger<ContactosPanel> log)
     }
 
     /// <summary>Lee el cuerpo como texto; null si pasa del máximo.</summary>
-    private static async Task<string?> LeerCuerpo(HttpRequest pedido, CancellationToken ct)
+    internal static async Task<string?> LeerCuerpo(HttpRequest pedido, CancellationToken ct)
     {
         if (pedido.ContentLength > MaxBytes) return null;
         using var ms = new MemoryStream();

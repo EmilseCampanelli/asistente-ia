@@ -137,3 +137,43 @@ export interface MiembroDelEquipo {
   rol: Rol
   recibeAlertas: boolean
 }
+
+export type EstadoVehiculo = 'recibido' | 'en_diagnostico' | 'esperando_repuesto' | 'en_reparacion' | 'listo' | 'entregado'
+
+/** `GET /api/taller/vehiculos`. `orden` es la orden abierta (null si no hay); `avisadoEn` es null si el cliente no recibió el aviso del estado actual. */
+export interface Vehiculo {
+  id: string
+  patente: string
+  marca: string | null
+  modelo: string | null
+  anio: number | null
+  km: number | null
+  ultimoService: string | null
+  intervaloMeses: number
+  cliente: { id: string; nombre: string | null; telefono: string }
+  orden: { id: string; estado: EstadoVehiculo; avisadoEn: string | null; creadoEn: string; actualizadoEn: string } | null
+}
+
+/** `PUT /api/taller/vehiculos/{id}/estado`: `avisado` es false si el cliente no recibió el aviso (o si el estado ya era ese). */
+export interface EstadoCambiado {
+  vehiculoId: string
+  estado: EstadoVehiculo
+  cambio: boolean
+  avisado: boolean
+  avisadoEn?: string | null
+}
+
+export type Urgencia = 'alta' | 'media' | 'baja'
+
+/** `GET /api/taller/diagnosticos`: más recientes primero (el panel destaca las de urgencia alta). */
+export interface DiagnosticoTaller {
+  id: string
+  sintomas: string
+  causasPosibles: string[]
+  urgencia: Urgencia
+  resumen: string
+  correccionMecanico: string | null
+  creadoEn: string
+  cliente: { id: string; nombre: string | null; telefono: string }
+  vehiculo: { id: string; patente: string; marca: string | null; modelo: string | null } | null
+}

@@ -16,6 +16,8 @@ public static class EndpointsTaller
             ConUsuarioTaller(http, u => v.Listar(u, buscar, ct)));
         grupo.MapPost("", (HttpContext http, Vehiculos v, CrearVehiculo? cuerpo, CancellationToken ct) =>
             ConUsuarioTaller(http, u => v.Crear(u, cuerpo, ct)));
+        grupo.MapPost("/importar", (HttpContext http, Vehiculos v, CancellationToken ct) =>
+            ConUsuarioTaller(http, u => v.Importar(u, http.Request, ct)));
         grupo.MapPut("/{id:guid}/estado", (HttpContext http, Vehiculos v, Guid id, CambiarEstado? cuerpo, CancellationToken ct) =>
             ConUsuarioTaller(http, u => v.CambiarEstado(u, id, cuerpo, ct)));
         grupo.MapPost("/{id:guid}/service", (HttpContext http, Vehiculos v, Guid id, RegistrarService? cuerpo, CancellationToken ct) =>
