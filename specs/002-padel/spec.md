@@ -1,6 +1,6 @@
 # 002 — Pádel v1: consultas, pedidos de turno y turnos liberados
 
-**Estado:** borrador para aprobar · **Depende de:** 001-nucleo · **Pantallas:** en 004-panel
+**Estado:** aprobada por Emi (2026-12-12) · **Depende de:** 001-nucleo · **Pantallas:** en 004-panel
 
 ## Por qué
 
