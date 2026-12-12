@@ -25,6 +25,8 @@ builder.Services.AddSingleton<IChatClient>(sp => FabricaChatClient.Crear(sp.GetR
 builder.Services.AddScoped<IConversadorIA, ConversadorIA>();
 builder.Services.AddScoped<Asistente.Api.Padel.ToolsPadel>();
 builder.Services.AddScoped<IVerticalIA, Asistente.Api.Padel.VerticalPadel>();
+builder.Services.AddScoped<Asistente.Api.Taller.ToolsTaller>();
+builder.Services.AddScoped<IVerticalIA, Asistente.Api.Taller.VerticalTaller>();
 builder.Services.AddScoped<IAlertasStaff, AlertasStaff>();
 builder.Services.AddScoped<Asistente.Api.Padel.TurnosLiberados>();
 builder.Services.AddScoped<Asistente.Api.Padel.Jugadores>();

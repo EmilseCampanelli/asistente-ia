@@ -75,10 +75,15 @@ Los pedidos de turno usan `solicitudes` del núcleo con `detalle = {"motivo": "s
 
 | Tool | Hace |
 |---|---|
-| `consultar_estado_vehiculo()` | Órdenes abiertas de los vehículos del contacto |
+| `consultar_estado_vehiculo()` | Órdenes abiertas de los vehículos del contacto (sin parámetros; ver abajo) |
 | `crear_solicitud_turno(fecha, hora?, motivo, patente?)` | Solicitud pendiente + alerta al staff |
 | `guardar_diagnostico(sintomas, causas_posibles[], urgencia, resumen, patente?)` | Valida máximo 3 causas; guarda; alerta al staff |
 | `derivar_a_humano(resumen)` | Del núcleo |
+
+Implementado en T-04: `Taller/ToolsTaller.cs` y `Taller/PromptTaller.cs` (`VerticalTaller`, tipo `taller`, registrada en `Program.cs` como la de pádel; el núcleo agrega `derivar_a_humano`).
+
+- `consultar_estado_vehiculo` no tiene parámetros: el negocio y el contacto quedan atados a la tool al crearla, así la IA no puede pedir vehículos de otro cliente (la consulta filtra por `negocio_id` y `contacto_id`). Devuelve una línea por vehículo del cliente: "Marca Modelo (PATENTE): estado en palabras" (los mismos textos del aviso de T-03) o "no tiene una orden abierta en el taller". Sin vehículos: indica no inventar y ofrecer una persona. No devuelve km, fechas de service ni datos de otros.
+- El prompt de taller hoy cubre solo consultas con la info del negocio y estado del vehículo. T-05 le suma las reglas de diagnóstico (riesgo, preguntas, formato, fotos, sin precio) y T-06 el pedido de turno.
 
 ## Botones (sin IA)
 

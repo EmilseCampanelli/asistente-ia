@@ -10,8 +10,9 @@ Requiere 001-nucleo hasta N-11. Si pádel ya está hecho, reutilizar los pedidos
 - [x] **T-03 [Dev]** Endpoints de vehículos y cambio de estado con aviso al cliente.
   *Hecho cuando:* casos 3 y 4 pasan por API.
   *Nota:* probado en `TallerVehiculosTests` (12 pruebas). Pendientes: la importación de vehículos por CSV (spec 004 A7) no está en el plan de 003; queda para A-10 si Emi lo confirma. La plantilla `estado_vehiculo` se envía con 2 parámetros (vehículo, estado en palabras): hay que cargarla así al aprobarla (T-10).
-- [ ] **T-04 [Dev]** Tool `consultar_estado_vehiculo`.
+- [x] **T-04 [Dev]** Tool `consultar_estado_vehiculo`.
   *Hecho cuando:* caso 5 pasa.
+  *Nota:* probado en `TallerEstadoIATests` (7 pruebas, con doble de `IChatClient`). Se creó `VerticalTaller` con un prompt mínimo (consultas e estado). Pendientes: (1) con el modelo real hay que revisar a mano que elija usar la tool ante "¿está mi auto?" y que redacte sin inventar fechas ni precios; (2) T-05 suma al prompt el diagnóstico y T-06 el pedido de turno; (3) el aviso de estado de T-03 usa plantilla, esta tool responde solo cuando el cliente escribe.
 - [ ] **T-05 [Dev]** Prompt de diagnóstico y tool `guardar_diagnostico`, con fotos.
   *Hecho cuando:* casos 6 a 10 pasan y tu pareja revisó las respuestas.
 - [ ] **T-06 [Dev]** Tool `crear_solicitud_turno` del taller (o la compartida).

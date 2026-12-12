@@ -29,7 +29,7 @@ public partial class Vehiculos(AppDbContext db, ClienteWhatsApp whatsApp, TimePr
 
     private static readonly string[] Estados = ["recibido", "en_diagnostico", "esperando_repuesto", "en_reparacion", "listo", "entregado"];
 
-    private static readonly Dictionary<string, string> EstadoEnPalabras = new()
+    public static readonly IReadOnlyDictionary<string, string> EstadoEnPalabras = new Dictionary<string, string>()
     {
         ["recibido"] = "lo recibimos en el taller",
         ["en_diagnostico"] = "está en diagnóstico",
