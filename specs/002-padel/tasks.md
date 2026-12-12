@@ -11,8 +11,9 @@ Requiere 001-nucleo hasta N-11. Las pantallas se hacen en 004-panel.
 - [x] **P-03 [Dev]** Tool `crear_solicitud_turno` con validaciones y alerta al staff.
   *Hecho cuando:* casos 3, 4 y 5 pasan.
   *Nota:* probado con el doble de `IChatClient` y reloj fijo (`PadelSolicitudesTests`). **Pendiente (con API key):** revisar a mano con el modelo real que junte los datos, repita el pedido, espere la confirmación y no diga "reservado". **Pendiente (004-panel):** el link de la alerta apunta a `<Panel:Url>/solicitudes`; ajustar si la pantalla usa otra ruta.
-- [ ] **P-04 [Dev]** Tool `guardar_preferencias_avisos` y oferta de avisos al final de la conversación (P4).
+- [x] **P-04 [Dev]** Tool `guardar_preferencias_avisos` y oferta de avisos al final de la conversación (P4).
   *Hecho cuando:* un jugador acepta, queda con consentimiento y preferencias, y no se le vuelve a ofrecer.
+  *Nota:* probado con el doble de `IChatClient` (`PadelAvisosTests`). **Pendiente (con API key):** revisar a mano que el modelo ofrezca los avisos una sola vez, al final, y no antes de que el jugador acepte. **Pendiente (decisión de Emi):** un "no" no se guarda (no hay campo para eso), así que en otra conversación se le puede volver a ofrecer; ver `plan.md`.
 - [ ] **P-05 [Dev]** Cálculo de candidatos y endpoints de turnos liberados (candidatos, crear y avisar, cancelar).
   *Hecho cuando:* casos 6 y 7 pasan por API; se respetan los topes por turno y por día.
 - [ ] **P-06 [Dev]** `UPDATE` condicional para tomar el turno y botón "Lo quiero".

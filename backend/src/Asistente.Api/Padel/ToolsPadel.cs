@@ -4,17 +4,26 @@ using System.Text.Json;
 using Asistente.Api.Datos;
 using Asistente.Api.Nucleo;
 using Asistente.Api.Nucleo.Router;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 
 namespace Asistente.Api.Padel;
 
+/// <summary>Franja en que el jugador suele jugar. Día en español ("lunes"), horas HH:mm.</summary>
+public record FranjaAviso(
+    [property: Description("Día de la semana en español: lunes, martes, miércoles, jueves, viernes, sábado o domingo.")] string Dia,
+    [property: Description("Hora desde, HH:mm (24 h).")] string Desde,
+    [property: Description("Hora hasta, HH:mm (24 h).")] string Hasta);
+
 /// <summary>
-/// Tool <c>crear_solicitud_turno</c>: valida el pedido contra el horario del club, crea la solicitud pendiente
+/// Tools de pádel. <c>crear_solicitud_turno</c>: valida el pedido contra el horario del club, crea la solicitud pendiente
 /// y alerta al staff. Nunca confirma nada: el club confirma desde el panel.
 /// </summary>
 public class ToolsPadel(AppDbContext db, IAlertasStaff alertas, IConfiguration config, TimeProvider reloj)
 {
     public const string NombreCrearSolicitud = "crear_solicitud_turno";
+    public const string NombreGuardarAvisos = "guardar_preferencias_avisos";
+    public const int MaxFranjas = 14;
     public const int MaxJugadores = 4;
     public const string TextoAlJugador = "Le paso tu pedido al club, te confirmo en breve.";
 
@@ -27,6 +36,62 @@ public class ToolsPadel(AppDbContext db, IAlertasStaff alertas, IConfiguration c
              CancellationToken ct) => CrearSolicitud(negocio, contacto, fecha, hora, jugadores, cancha, ct),
             NombreCrearSolicitud,
             "Crea el pedido de turno pendiente y avisa al club. Usala solo cuando el jugador ya confirmó día, hora y cantidad de jugadores.");
+
+    /// <summary>
+    /// Solo se ofrece a quien todavía no aceptó y no se dio de baja: así no se le vuelve a ofrecer a quien ya decidió
+    /// (la baja es un "no" explícito y se respeta).
+    /// </summary>
+    public AIFunction? GuardarPreferenciasAvisos(Contacto contacto)
+    {
+        if (contacto.AceptaAvisos || contacto.BajaEn is not null) return null;
+        return AIFunctionFactory.Create(
+            ([Description("true solo si el jugador dijo que sí quiere recibir avisos de turnos libres.")] bool acepta,
+             [Description("Días y horarios en que suele jugar. Obligatorio si acepta.")] FranjaAviso[]? franjas,
+             CancellationToken ct) => GuardarAvisos(contacto.Id, acepta, franjas ?? [], ct),
+            NombreGuardarAvisos,
+            "Guarda que el jugador acepta avisos de turnos libres y los días y horarios en que suele jugar. Usala solo cuando el jugador respondió que sí.");
+    }
+
+    public async Task<string> GuardarAvisos(Guid contactoId, bool acepta, IReadOnlyList<FranjaAviso> franjas, CancellationToken ct)
+    {
+        if (!acepta)
+            return "No se guardó nada: el jugador no quiere avisos. Respondele que no hay problema y no insistas.";
+        if (franjas.Count is 0 or > MaxFranjas)
+            return $"Error: pedile al jugador en qué días y horarios suele jugar (de 1 a {MaxFranjas} franjas) y volvé a intentar.";
+
+        var nuevas = new List<Preferencia>();
+        foreach (var f in franjas)
+        {
+            if (!DiaDeSemana(f.Dia, out var dia))
+                return "Error: el día no es válido. Usá lunes, martes, miércoles, jueves, viernes, sábado o domingo.";
+            if (!TimeOnly.TryParseExact(f.Desde, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var desde)
+                || !TimeOnly.TryParseExact(f.Hasta, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var hasta))
+                return "Error: las horas tienen que ser HH:mm (24 h). Pedile al jugador el horario y volvé a intentar.";
+            if (desde >= hasta)
+                return "Error: la hora de inicio tiene que ser anterior a la de fin. Pedile al jugador el horario y volvé a intentar.";
+            nuevas.Add(new Preferencia { Id = Guid.NewGuid(), ContactoId = contactoId, DiaSemana = dia, HoraDesde = desde, HoraHasta = hasta });
+        }
+
+        var contacto = await db.Contactos.FirstOrDefaultAsync(c => c.Id == contactoId, ct);
+        if (contacto is null) return "Error: no se encontró al contacto.";
+        if (contacto.BajaEn is not null)
+            return "No se guardó nada: el jugador se dio de baja de los avisos. No se los ofrezcas.";
+
+        db.Preferencias.RemoveRange(await db.Preferencias.Where(p => p.ContactoId == contactoId).ToListAsync(ct));
+        db.Preferencias.AddRange(nuevas);
+        contacto.AceptaAvisos = true;
+        contacto.AceptaAvisosEn = reloj.GetUtcNow().UtcDateTime;
+        await db.SaveChangesAsync(ct);
+
+        return "Listo, quedó anotado. Confirmale al jugador que le vas a avisar cuando se libere un turno en esos horarios y que puede escribir BAJA cuando quiera.";
+    }
+
+    private static bool DiaDeSemana(string? texto, out short dia)
+    {
+        var t = (texto ?? "").Trim().ToLowerInvariant().Replace('á', 'a').Replace('é', 'e');
+        dia = (short)Array.IndexOf(["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"], t);
+        return dia >= 0;
+    }
 
     public async Task<string> CrearSolicitud(Negocio negocio, Contacto contacto, string fecha, string hora, int jugadores, string? cancha, CancellationToken ct)
     {
