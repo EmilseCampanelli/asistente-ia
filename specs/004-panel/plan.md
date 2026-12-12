@@ -10,11 +10,11 @@
 
 ## Autenticación y acceso en la API
 
-- `AddAuthentication().AddJwtBearer(...)` validando el JWT de Supabase Auth con su JWKS (`Auth:SupabaseUrl`).
-- Middleware o filtro `UsuarioActual`: con el `sub` del token busca `staff.usuario_id` → obtiene `negocio_id` y `rol`. Si no existe → 403.
+- `AddAuthentication().AddJwtBearer(...)` validando el JWT de Supabase Auth con su JWKS (`Auth:SupabaseUrl`). Emisor `<SupabaseUrl>/auth/v1`, audiencia `authenticated` (`Auth:Audiencia` la cambia), algoritmos ES256/RS256; las claves se piden a `<emisor>/.well-known/jwks.json` y se cachean. `Auth:Jwks` (JSON de claves públicas) las fija sin ir a buscarlas: lo usan las pruebas. Sin configuración la app arranca y rechaza todo token (`Panel/AutenticacionSupabase.cs`).
+- `UsuarioActualMiddleware` (en `/api`): con el `sub` del token busca `staff.usuario_id` (negocio activo) → obtiene `negocio_id`, `rol` y `tipo`. Si no existe → 403. Sin token no actúa: cada endpoint responde 401. `INegocioActual` (`NegocioActualJwt`) lee ese usuario; `HttpContext.ObtenerUsuarioActual()` lo da completo (con `EsDueno` para los endpoints solo de dueño).
 - **Regla:** todo endpoint del panel filtra por el `negocio_id` del usuario actual. Nunca se toma `negocio_id` de la URL o del body. Un id de otro negocio devuelve 404.
 - Endpoints de edición del negocio: solo `rol = 'dueno'`.
-- CORS: solo `Panel:Url`.
+- CORS: solo `Panel:Url` (por defecto `http://localhost:5173`).
 
 ## Endpoints comunes (`Panel/`)
 

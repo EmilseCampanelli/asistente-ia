@@ -4,8 +4,9 @@ Las tareas de API (A-02 a A-05) requieren 001-nucleo hasta N-08. Las pantallas d
 
 - [ ] **A-01 [Emi]** Activar Supabase Auth y crear los usuarios de prueba (un dueño de club y uno de taller), vinculados en `staff.usuario_id`.
   *Hecho cuando:* se puede obtener un token de prueba.
-- [ ] **A-02 [Dev]** Autenticación JWT en la API, `UsuarioActual`, CORS y `GET /api/yo`.
+- [x] **A-02 [Dev]** Autenticación JWT en la API, `UsuarioActual`, CORS y `GET /api/yo`.
   *Hecho cuando:* prueba de integración: un usuario de un negocio recibe 404 al pedir datos de otro (A1).
+  *Nota:* probado con `WebApplicationFactory`, Postgres real y tokens ES256 firmados con una clave de prueba inventada (`PanelAutenticacionTests`), sin llamar a Supabase. Se agregó `Microsoft.AspNetCore.Authentication.JwtBearer` (lo nombra el plan). **Pendiente (A-01, Emi):** configurar `Auth__SupabaseUrl` (y `Panel__Url`) en Render y probar con un token real; si el proyecto firma con secreto HS256 en vez de claves asimétricas (JWKS), hay que ajustar la validación. **Pendiente (decisión de Emi):** el paquete trae como dependencia `Microsoft.Bcl.Cryptography` 10.0.2, con un aviso NU1903 de vulnerabilidad; se resuelve cuando salga una versión corregida o fijando una más nueva.
 - [ ] **A-03 [Dev]** Endpoints de pedidos de turno (listar, confirmar, rechazar) con control de concurrencia.
   *Hecho cuando:* criterios de A3 pasan por API.
 - [ ] **A-04 [Dev]** Endpoints de conversaciones (lista, detalle, responder, devolver al asistente).

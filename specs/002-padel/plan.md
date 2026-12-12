@@ -102,7 +102,7 @@ Si afectó 1 fila, lo tomó; si afectó 0, no.
 - *Crear y avisar:* valida fecha futura, hora `HH:mm` y cancha del club; `vence_en = inicio - vence_min_antes` (si ya pasó, 400); sin candidatos, 409 y no crea nada. Crea el turno `ofrecido` y las ofertas, y después envía `turno_liberado` (variables: cancha, día, hora; botón de respuesta rápida con payload `tomar:<id>`). A quien no se le pudo enviar se le borra la oferta; si no se envió a nadie, el turno queda `cancelado` (409). Solo `EnviarPlantilla`: respeta consentimiento y baja.
 - *Cancelar:* solo `borrador` u `ofrecido`; si no, 409. No se avisa a los jugadores ya ofertados (no está en la spec). El estado `borrador` no se usa en el flujo normal: "cancelar antes de avisar" es no tocar "Avisar" después de ver los candidatos.
 - *Cambio en el núcleo:* `ClienteWhatsApp.EnviarPlantilla` recibe `payloadBoton` opcional para el botón de respuesta rápida.
-- *Acceso:* el negocio sale de `INegocioActual` (`Panel/NegocioActual.cs`). Hasta 004-panel A-02 está registrada `SinAutenticacion` (401 siempre); A-02 la reemplaza por la que lee el JWT. Un id de otro negocio devuelve 404.
+- *Acceso:* el negocio sale de `INegocioActual` (`Panel/NegocioActual.cs`). La implementación registrada es `NegocioActualJwt` (004-panel A-02): lee el JWT de Supabase y `staff.usuario_id`; sin token responde 401. Un id de otro negocio devuelve 404.
 
 ## Botón "Lo quiero" (sin IA)
 

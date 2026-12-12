@@ -1,3 +1,4 @@
+using Asistente.Api.Panel;
 using Asistente.Api.Datos;
 using Asistente.Api.Nucleo;
 using Asistente.Api.Nucleo.Alertas;
@@ -28,8 +29,12 @@ builder.Services.AddScoped<IAlertasStaff, AlertasStaff>();
 builder.Services.AddScoped<Asistente.Api.Padel.TurnosLiberados>();
 builder.Services.AddScoped<Asistente.Api.Padel.Jugadores>();
 builder.Services.AddScoped<IManejadorBotones, Asistente.Api.Padel.BotonesPadel>();
-// Hasta 004-panel A-02 no hay login: los endpoints del panel responden 401.
-builder.Services.AddScoped<Asistente.Api.Panel.INegocioActual, Asistente.Api.Panel.SinAutenticacion>();
+// Login del panel: JWT de Supabase Auth. El negocio sale de staff.usuario_id (UsuarioActualMiddleware).
+builder.Services.AgregarAutenticacionSupabase(builder.Configuration);
+builder.Services.AddScoped<Asistente.Api.Panel.INegocioActual, Asistente.Api.Panel.NegocioActualJwt>();
+// CORS: solo el origen del panel.
+var origenPanel = (builder.Configuration["Panel:Url"] ?? "http://localhost:5173").TrimEnd('/');
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origenPanel).AllowAnyHeader().AllowAnyMethod()));
 builder.Services.AddScoped<DerivadorAHumano>();
 builder.Services.AddHostedService<ProcesadorMensajes>();
 builder.Services.AddHostedService<Asistente.Api.Tareas.VencerTurnosLiberados>();
@@ -40,9 +45,15 @@ builder.Services.AddHttpClient<ClienteWhatsApp>(http => http.BaseAddress = new U
 
 var app = builder.Build();
 
+app.UseCors();
+app.UseAuthentication();
+app.UseMiddleware<Asistente.Api.Panel.UsuarioActualMiddleware>();
+app.UseAuthorization();
+
 app.MapGet("/salud", () => Results.Ok(new { estado = "ok" }));
 
 app.MapWebhookWhatsApp();
+Asistente.Api.Panel.EndpointsPanel.MapEndpointsPanel(app);
 Asistente.Api.Padel.EndpointsPadel.MapEndpointsPadel(app);
 
 app.Run();
