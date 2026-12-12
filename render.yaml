@@ -5,7 +5,7 @@ services:
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
-    plan: starter            # siempre encendido (el plan free se duerme y el webhook de Meta se perdería)
+    plan: free               # se duerme sin tráfico; pasar a starter antes de uso real (el webhook de Meta podría perderse)
     healthCheckPath: /salud
     envVars:
       - key: WhatsApp__Modo

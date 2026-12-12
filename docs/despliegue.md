@@ -5,7 +5,7 @@ La imagen se construye con `backend/Dockerfile` (contexto `backend/`). Escucha e
 ## Pasos manuales (Emi)
 
 1. En Render: **New > Blueprint** y elegir este repositorio (usa `render.yaml`). Alternativa: **New > Web Service**, runtime Docker, Dockerfile Path `./backend/Dockerfile`, Docker Build Context `./backend`, Health Check Path `/salud`.
-2. Elegir un plan que no se duerma (Starter). En el plan free la instancia se suspende y los webhooks de Meta se pierden.
+2. Para pruebas sirve el plan Free (se duerme tras 15 min sin tráfico). Antes de uso real, pasar a Starter: con el plan free los webhooks de Meta pueden perderse.
 3. Cargar las variables marcadas "secreta" en la tabla (el Blueprint las pide con `sync: false`).
 4. Desplegar y abrir `https://<servicio>.onrender.com/salud`: debe responder `{"estado":"ok"}`. Eso cierra N-12.
 5. N-13 (después): cambiar `WhatsApp__Modo` a `real` y configurar en Meta la URL del webhook `https://<servicio>.onrender.com/webhooks/whatsapp`.
