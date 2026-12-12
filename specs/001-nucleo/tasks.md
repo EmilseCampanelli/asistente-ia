@@ -14,7 +14,7 @@ Marcá `[x]` al terminar. Una tarea por commit. Responsable entre corchetes.
   *Hecho cuando:* el mismo pedido dos veces guarda un solo mensaje y responde en < 2 s (N5).
 - [x] **N-06 [Dev]** `ProcesadorMensajes` con cola, orden por teléfono y reprocesamiento al arrancar.
   *Hecho cuando:* prueba de integración: un mensaje sin procesar se procesa al reiniciar (N5).
-- [ ] **N-07 [Dev]** Router: staff, upsert de contacto, BAJA/ALTA, botones y pausados.
+- [x] **N-07 [Dev]** Router: staff, upsert de contacto, BAJA/ALTA, botones y pausados.
   *Hecho cuando:* pruebas de N2 y N4 pasan.
 - [ ] **N-08 [Dev]** IA: `IChatClient` con el adaptador de Anthropic por configuración, prompt compuesto, historial, tools con tope, `uso_ia`, reintento.
   *Hecho cuando:* una pregunta sobre la info del negocio se responde bien (N1), queda registro en `uso_ia` (N7) y el proveedor se elige por configuración (N6).

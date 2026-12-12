@@ -110,7 +110,7 @@ Implementación (N-05): `Nucleo/Webhook/WebhookWhatsApp.cs` (`MapWebhookWhatsApp
 - Por cada id: cargar mensaje y negocio, pasar por el **router**, marcar `procesado_en` o guardar `error`.
 - Mensajes del mismo teléfono se procesan en orden (un candado por teléfono alcanza para la v1).
 
-Implementación (N-06): `Nucleo/ProcesadorMensajes.cs`. En vez de un candado, cada (negocio, teléfono) tiene una cadena de tareas: los mensajes del mismo teléfono van en orden y los de teléfonos distintos en paralelo. El worker salta los mensajes ya procesados (duplicados en la cola). Si el router falla, se guarda en `error` solo el tipo de la excepción (sin contenido ni datos personales), `procesado_en` queda nulo y no se frena a los mensajes siguientes; se reintenta al reiniciar (dentro de las 24 h). El router se abstrae como `IRouterMensajes` (`Nucleo/Router`); hasta N-07 está `RouterPendiente`, que no responde nada.
+Implementación (N-06): `Nucleo/ProcesadorMensajes.cs`. En vez de un candado, cada (negocio, teléfono) tiene una cadena de tareas: los mensajes del mismo teléfono van en orden y los de teléfonos distintos en paralelo. El worker salta los mensajes ya procesados (duplicados en la cola). Si el router falla, se guarda en `error` solo el tipo de la excepción (sin contenido ni datos personales), `procesado_en` queda nulo y no se frena a los mensajes siguientes; se reintenta al reiniciar (dentro de las 24 h). El router se abstrae como `IRouterMensajes` (`Nucleo/Router`); el router real es `RouterMensajes` (N-07).
 
 ## Router (`Nucleo/Router`), en este orden
 
@@ -120,6 +120,8 @@ Implementación (N-06): `Nucleo/ProcesadorMensajes.cs`. En vez de un candado, ca
 4. ¿Respuesta a un botón? → `IManejadorBotones` de la vertical (por ejemplo `tomar:<id>`). Sin IA.
 5. ¿Contacto pausado? → alerta al staff (respetando `ultima_alerta_en`). Fin.
 6. Si no → `ConversadorIA` con el prompt y las tools de la vertical.
+
+Implementación (N-07): `Nucleo/Router/RouterMensajes.cs`, scoped. Los pasos 4 a 6 usan interfaces de `Router/Colaboradores.cs`: `IManejadorBotones` (uno por vertical, se elige por `negocio.Tipo`; si ninguno reconoce el botón, el mensaje sigue el flujo normal), `IAlertasStaff` e `IConversadorIA`. Hasta N-08 y N-09 están registrados `ConversadorPendiente` y `AlertasStaffPendiente` (solo log). El router respeta `ultima_alerta_en` (una alerta cada 30 min) en el paso 5. BAJA y ALTA solo valen si el texto completo (sin espacios ni mayúsculas) es esa palabra; ALTA marca `acepta_avisos` y `acepta_avisos_en`. El link del panel sale de `Panel:Url` (por defecto `http://localhost:5173`). El staff no se crea como contacto.
 
 ## IA (`Nucleo/IA`)
 

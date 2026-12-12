@@ -13,7 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>((sp, opciones) =>
     opciones.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("Db")));
 builder.Services.AddSingleton<ColaMensajes>();
-builder.Services.AddScoped<IRouterMensajes, RouterPendiente>(); // N-07 lo reemplaza por el router real
+builder.Services.AddScoped<IRouterMensajes, RouterMensajes>();
+builder.Services.AddScoped<IConversadorIA, ConversadorPendiente>(); // N-08
+builder.Services.AddScoped<IAlertasStaff, AlertasStaffPendiente>(); // N-09
 builder.Services.AddHostedService<ProcesadorMensajes>();
 
 builder.Services.Configure<OpcionesWhatsApp>(builder.Configuration.GetSection(OpcionesWhatsApp.Seccion));
