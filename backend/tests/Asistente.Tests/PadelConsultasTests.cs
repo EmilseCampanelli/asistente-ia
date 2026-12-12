@@ -58,7 +58,7 @@ public class PadelConsultasTests(PostgresFixture postgres)
         var servicios = new ServiceCollection().AddSingleton(chat).BuildServiceProvider();
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Panel:Url"] = "https://panel.prueba" }).Build();
         var derivador = new DerivadorAHumano(db, wa, alertas, config, reloj);
-        var ia = new ConversadorIA(db, wa, derivador, servicios, [new VerticalPadel()],
+        var ia = new ConversadorIA(db, wa, derivador, servicios, [new VerticalPadel(new ToolsPadel(db, alertas, config, reloj))],
             Options.Create(new OpcionesIA { Proveedor = "anthropic", Modelo = "modelo-configurado" }), reloj, NullLogger<ConversadorIA>.Instance);
 
         var club = await db.Negocios.SingleAsync(n => n.Id == AppDbContext.ClubId); // con la info de prueba de P-01
@@ -85,7 +85,7 @@ public class PadelConsultasTests(PostgresFixture postgres)
     [Fact]
     public void La_vertical_de_padel_es_la_de_tipo_padel_y_sus_reglas_cubren_consultas()
     {
-        var vertical = new VerticalPadel();
+        var vertical = new VerticalPadel(null!);
         Assert.Equal("padel", vertical.TipoNegocio);
         Assert.Contains("solo con la información del club", vertical.Prompt);
         Assert.Contains("3 o 4 líneas", vertical.Prompt);

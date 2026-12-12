@@ -22,6 +22,7 @@ builder.Services.Configure<OpcionesIA>(builder.Configuration.GetSection(Opciones
 // El IChatClient se crea recién al conversar: sin IA:ApiKey la app arranca y falla solo ahí, con error claro.
 builder.Services.AddSingleton<IChatClient>(sp => FabricaChatClient.Crear(sp.GetRequiredService<IOptions<OpcionesIA>>().Value));
 builder.Services.AddScoped<IConversadorIA, ConversadorIA>();
+builder.Services.AddScoped<Asistente.Api.Padel.ToolsPadel>();
 builder.Services.AddScoped<IVerticalIA, Asistente.Api.Padel.VerticalPadel>();
 builder.Services.AddScoped<IAlertasStaff, AlertasStaff>();
 builder.Services.AddScoped<DerivadorAHumano>();

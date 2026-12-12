@@ -84,6 +84,8 @@ Si afectó 1 fila, lo tomó; si afectó 0, no.
 
 **Implementación (P-02):** `Padel/PromptPadel.cs` trae el prompt y `VerticalPadel` (`IVerticalIA`, registrada en `Program.cs`). Por ahora el prompt solo cubre consultas y manda a derivar los pedidos de turno; las reglas de reserva y de avisos se agregan en P-03 y P-04, junto con sus tools, para no pedirle a la IA algo que todavía no puede hacer. `VerticalPadel.Tools` devuelve vacío hasta P-03.
 
+**Implementación (P-03):** `Padel/ToolsPadel.cs` (servicio scoped; `VerticalPadel` lo recibe por constructor). El prompt ya incluye las reglas de reserva. `crear_solicitud_turno` valida, en este orden: fecha `aaaa-mm-dd` y hora `HH:mm` válidas, jugadores de 1 a 4, fecha y hora futuras (en la zona del negocio), turno completo dentro del horario del día (`lun-vie` / `sab-dom`; empieza desde la apertura y `inicio + duracion_turno_min` no pasa del cierre; `24:00` es medianoche) y, si viene cancha, que figure en `canchas`. Si falla, devuelve a la IA un texto que empieza con "Error" (dato inválido) o "No se creó" (regla del club) y no crea nada. Si pasa, crea la solicitud `pendiente`, alerta al staff (`AlertarStaff`, link `<Panel:Url>/solicitudes`) y devuelve a la IA el texto exacto para el jugador: "Le paso tu pedido al club, te confirmo en breve." La alerta lleva número, día, hora y jugadores; no lleva nombre ni teléfono del jugador.
+
 **Tools** (`Padel/ToolsPadel.cs`):
 
 | Tool | Hace |

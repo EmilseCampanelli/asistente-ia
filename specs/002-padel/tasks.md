@@ -8,8 +8,9 @@ Requiere 001-nucleo hasta N-11. Las pantallas se hacen en 004-panel.
 - [x] **P-02 [Dev]** Prompt de pádel y respuesta de consultas.
   *Hecho cuando:* casos 1 y 2 de la spec pasan en modo simulado.
   *Nota:* probado con el doble de `IChatClient` (`PadelConsultasTests`). **Pendiente (con API key):** revisar a mano con el modelo real los casos 1 y 2 (precio de "sábado a la noche" y que no invente el estacionamiento).
-- [ ] **P-03 [Dev]** Tool `crear_solicitud_turno` con validaciones y alerta al staff.
+- [x] **P-03 [Dev]** Tool `crear_solicitud_turno` con validaciones y alerta al staff.
   *Hecho cuando:* casos 3, 4 y 5 pasan.
+  *Nota:* probado con el doble de `IChatClient` y reloj fijo (`PadelSolicitudesTests`). **Pendiente (con API key):** revisar a mano con el modelo real que junte los datos, repita el pedido, espere la confirmación y no diga "reservado". **Pendiente (004-panel):** el link de la alerta apunta a `<Panel:Url>/solicitudes`; ajustar si la pantalla usa otra ruta.
 - [ ] **P-04 [Dev]** Tool `guardar_preferencias_avisos` y oferta de avisos al final de la conversación (P4).
   *Hecho cuando:* un jugador acepta, queda con consentimiento y preferencias, y no se le vuelve a ofrecer.
 - [ ] **P-05 [Dev]** Cálculo de candidatos y endpoints de turnos liberados (candidatos, crear y avisar, cancelar).
