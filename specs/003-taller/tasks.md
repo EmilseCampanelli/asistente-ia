@@ -22,8 +22,9 @@ Requiere 001-nucleo hasta N-11. Si pádel ya está hecho, reutilizar los pedidos
 - [x] **T-07 [Dev]** Tarea programada de recordatorios de service.
   *Hecho cuando:* con los datos de prueba, avisa solo a los vehículos que corresponde y no repite antes de 30 días.
   *Nota:* probado en `TallerRecordatoriosTests` (5 pruebas, reloj fijo, fechas de prueba corridas 6 meses). Pendientes: (1) la plantilla `recordatorio_service` se envía con 1 parámetro (modelo y patente) y solo el payload del primer botón (`service_turno:<id>`); T-08 debe extender `EnviarPlantilla` para el segundo (`service_hecho:<id>`); hay que cargar la plantilla así al aprobarla (T-10); (2) vehículos sin `ultimo_service` no se avisan.
-- [ ] **T-08 [Dev]** Botones "Quiero turno" y "Ya lo hice".
+- [x] **T-08 [Dev]** Botones "Quiero turno" y "Ya lo hice".
   *Hecho cuando:* casos 1 y 2 pasan.
+  *Nota:* probado en `TallerBotonesTests` (8 pruebas): "Quiero turno" pregunta el día y, con la IA doble, termina en un pedido pendiente del vehículo; "Ya lo hice" deja `ultimo_service` en hoy; el vehículo de otro cliente o inexistente no se toca; la plantilla sale con un payload por botón y el envío de un solo botón (pádel) no cambió. Pendientes: (1) con el modelo real, revisar que tras el botón la IA use la patente y pida hora y motivo sin inventar; (2) la plantilla `recordatorio_service` debe cargarse con dos botones de respuesta rápida en orden "Quiero turno", "Ya lo hice" (T-10).
 - [ ] **T-09 [Dev]** Endpoints de diagnósticos y corrección del mecánico.
   *Hecho cuando:* se listan y se guarda una corrección.
 - [ ] **T-10 [Emi]** Enviar a aprobación `recordatorio_service` y `estado_vehiculo`.

@@ -21,6 +21,7 @@ public class RecordatoriosService(IServiceScopeFactory scopes, TimeProvider relo
 {
     public const string PlantillaRecordatorio = "recordatorio_service";
     public const string PrefijoBotonTurno = "service_turno:";
+    public const string PrefijoBotonHecho = "service_hecho:";
     public static readonly TimeSpan Intervalo = TimeSpan.FromHours(1);
     public static readonly TimeOnly HoraInicio = new(10, 0);
     public static readonly TimeOnly HoraFin = new(20, 0);
@@ -102,7 +103,7 @@ public class RecordatoriosService(IServiceScopeFactory scopes, TimeProvider relo
             {
                 var descripcion = Descripcion(v);
                 enviado = await whatsApp.EnviarPlantilla(taller, v.Contacto!.Telefono, PlantillaRecordatorio, [descripcion],
-                    payloadBoton: PrefijoBotonTurno + v.Id, ct: ct) is not null;
+                    payloadsBotones: [PrefijoBotonTurno + v.Id, PrefijoBotonHecho + v.Id], ct: ct) is not null;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -118,7 +119,7 @@ public class RecordatoriosService(IServiceScopeFactory scopes, TimeProvider relo
         return enviados;
     }
 
-    private static string Descripcion(Vehiculo v)
+    public static string Descripcion(Vehiculo v)
     {
         var modelo = string.Join(' ', new[] { v.Marca, v.Modelo }.Where(x => !string.IsNullOrWhiteSpace(x)));
         return modelo.Length > 0 ? $"{modelo} ({v.Patente})" : v.Patente;

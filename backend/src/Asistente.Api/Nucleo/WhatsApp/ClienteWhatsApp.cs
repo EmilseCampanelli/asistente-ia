@@ -54,7 +54,7 @@ public class ClienteWhatsApp(
     /// (alertas internas). Devuelve el id del mensaje, o <c>null</c> si no se envió.
     /// </summary>
     public async Task<string?> EnviarPlantilla(Negocio negocio, string telefono, string plantilla, IReadOnlyList<string>? parametros = null,
-        string idioma = "es_AR", string? payloadBoton = null, CancellationToken ct = default)
+        string idioma = "es_AR", string? payloadBoton = null, IReadOnlyList<string>? payloadsBotones = null, CancellationToken ct = default)
     {
         if (!await PuedeRecibirPlantilla(negocio, telefono, ct))
         {
@@ -65,16 +65,18 @@ public class ClienteWhatsApp(
         var componentes = new List<object>();
         if (parametros is { Count: > 0 })
             componentes.Add(new { type = "body", parameters = parametros.Select(p => new { type = "text", text = p }).ToArray() });
-        // Botón de respuesta rápida: el payload vuelve cuando el cliente lo toca (por ejemplo "tomar:<id>").
-        if (payloadBoton is not null)
-            componentes.Add(new { type = "button", sub_type = "quick_reply", index = "0", parameters = new[] { new { type = "payload", payload = payloadBoton } } });
+        // Botones de respuesta rápida: el payload vuelve cuando el cliente lo toca (por ejemplo "tomar:<id>").
+        // payloadBoton es el botón único (pádel); payloadsBotones lleva uno por botón, en orden (taller: "Quiero turno" y "Ya lo hice").
+        var payloads = payloadsBotones ?? (payloadBoton is null ? [] : new[] { payloadBoton });
+        for (var i = 0; i < payloads.Count; i++)
+            componentes.Add(new { type = "button", sub_type = "quick_reply", index = i.ToString(), parameters = new[] { new { type = "payload", payload = payloads[i] } } });
         return await Enviar(negocio, telefono, "bot", "plantilla",
             new
             {
                 messaging_product = "whatsapp", to = telefono, type = "template",
                 template = new { name = plantilla, language = new { code = idioma }, components = componentes }
             },
-            new { plantilla, parametros = parametros ?? [], boton = payloadBoton is not null }, ct);
+            new { plantilla, parametros = parametros ?? [], boton = payloads.Count > 0, botones = payloads.Count }, ct);
     }
 
     /// <summary>Mensaje con botones. Solo dentro de la ventana de 24 h; si no, lanza <see cref="VentanaCerradaException"/>.</summary>

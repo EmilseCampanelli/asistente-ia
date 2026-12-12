@@ -96,6 +96,12 @@ Implementado en T-04: `Taller/ToolsTaller.cs` y `Taller/PromptTaller.cs` (`Verti
 - `service_turno:<vehiculo_id>` → "¿Qué día te queda bien?" y sigue la IA.
 - `service_hecho:<vehiculo_id>` → `ultimo_service = hoy` y agradecimiento.
 
+Implementado en T-08 (`Taller/BotonesTaller.cs`, `IManejadorBotones` con `TipoNegocio = "taller"`, registrado en `Program.cs` junto al de pádel):
+
+- Los dos botones solo actúan si el vehículo es del contacto que toca y del negocio (consulta por `id`, `negocio_id` y `contacto_id`); si no, responden "No encontramos ese vehículo..." sin tocar nada ni revelar datos. Un payload con id mal formado no se reconoce (sigue el flujo normal).
+- `service_turno`: texto fijo "¡Dale! Para el service de tu Fiat Cronos (ABC123), ¿qué día te queda bien?". No crea el pedido: el modelo y la patente quedan en el historial, y la IA (prompt de turno de T-06) junta día y hora y usa `crear_solicitud_turno` con esa patente (motivo `service`). No hay tool ni tabla nueva.
+- `service_hecho`: UPDATE de `ultimo_service` a hoy (zona del negocio) con el mismo criterio que `POST .../service`, sin cambiar el km; es idempotente. Responde "¡Gracias! Anotamos tu service de hoy..." (no vuelve a avisar hasta que el próximo service entre en la ventana de anticipación).
+
 ## Endpoints para el panel (`Taller/EndpointsTaller.cs`)
 
 | Método y ruta | Hace |
@@ -124,7 +130,7 @@ Implementado en T-07 (`Tareas/RecordatoriosService.cs`, `BackgroundService` con 
 - Corre al arrancar y cada hora; en cada taller activo solo actúa entre las 10:00 y las 20:00 de su zona horaria (así una caída a las 10 no pierde el día y no avisa de noche). Se apaga con `Tareas__Recordatorios__Activa=false` (las pruebas con el host completo lo hacen desde `PostgresFixture`).
 - Candidatos: vehículos con `ultimo_service` cargado (sin service registrado no se avisa), cuyo contacto tiene `acepta_avisos` y no tiene baja, y `ultimo_recordatorio_en` nulo o anterior a `dias_entre_recordatorios`. En memoria se filtra `ultimo_service + intervalo_meses <= hoy + dias_anticipacion_service` (el intervalo es el del vehículo; el `intervalo_service_meses_default` solo se usa al crear el vehículo). Valores por defecto si falta o es inválida la config: 7 y 30.
 - `ultimo_recordatorio_en` se reserva con un UPDATE condicional antes de enviar (no hay tabla nueva); si el envío falla o no sale por falta de consentimiento, se libera y se reintenta en la próxima hora. Dos pasadas o dos instancias no duplican.
-- Plantilla `recordatorio_service` con 1 parámetro (`"Fiat Cronos (ABC123)"`) y el payload `service_turno:<vehiculo_id>` en el primer botón. **El segundo botón ("Ya lo hice", `service_hecho:<vehiculo_id>`) todavía no lleva payload**: `EnviarPlantilla` solo soporta uno; T-08 tiene que extenderlo (lista de payloads) y completar el envío.
+- Plantilla `recordatorio_service` con 1 parámetro (`"Fiat Cronos (ABC123)"`) y el payload `service_turno:<vehiculo_id>` en el primer botón. T-08 extendió `ClienteWhatsApp.EnviarPlantilla` (cambio al núcleo) con `payloadsBotones` (un payload por botón, en orden, `index` 0, 1...); `payloadBoton` sigue igual para pádel. La tarea ahora manda `service_turno:<id>` y `service_hecho:<id>`. La plantilla se carga con dos botones de respuesta rápida en ese orden (T-10).
 
 ## Mejora continua
 

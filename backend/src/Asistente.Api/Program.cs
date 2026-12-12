@@ -31,6 +31,7 @@ builder.Services.AddScoped<IAlertasStaff, AlertasStaff>();
 builder.Services.AddScoped<Asistente.Api.Padel.TurnosLiberados>();
 builder.Services.AddScoped<Asistente.Api.Padel.Jugadores>();
 builder.Services.AddScoped<IManejadorBotones, Asistente.Api.Padel.BotonesPadel>();
+builder.Services.AddScoped<IManejadorBotones, Asistente.Api.Taller.BotonesTaller>();
 // Login del panel: JWT de Supabase Auth. El negocio sale de staff.usuario_id (UsuarioActualMiddleware).
 builder.Services.AgregarAutenticacionSupabase(builder.Configuration);
 builder.Services.AddScoped<Asistente.Api.Panel.INegocioActual, Asistente.Api.Panel.NegocioActualJwt>();
